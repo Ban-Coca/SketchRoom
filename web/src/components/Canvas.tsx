@@ -98,11 +98,47 @@ export default function Canvas(){
                     }}
                 />
                 {shapes.map(function(s) {
-                    if (s.type === 'rect') return <Rect key={s.id} x={s.x} y={s.y} width={s.width} height={s.height} fill={s.fill} cornerRadius={8} rotation={s.rotation||0} draggable onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} shadowColor="rgba(0,0,0,0.15)" shadowBlur={10} shadowOffsetY={4} />;
+                    if (s.type === 'rect') 
+                        return <Rect 
+                                    key={s.id} 
+                                    x={s.x} 
+                                    y={s.y} 
+                                    width={s.width} 
+                                    height={s.height} 
+                                    fill={s.fill} 
+                                    cornerRadius={8} 
+                                    rotation={s.rotation||0} 
+                                    draggable 
+                                    onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} 
+                                    shadowColor="rgba(0,0,0,0.15)" 
+                                    shadowBlur={10} 
+                                    shadowOffsetY={4} />;
                     
-                    if (s.type === 'circle') return <Circle key={s.id} x={s.x} y={s.y} radius={s.radius} fill={s.fill} draggable onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} shadowColor="rgba(0,0,0,0.15)" shadowBlur={10} shadowOffsetY={4} />;
+                    if (s.type === 'circle') 
+                        return <Circle 
+                                    key={s.id} 
+                                    x={s.x} y={s.y} 
+                                    radius={s.radius} 
+                                    fill={s.fill} 
+                                    draggable 
+                                    onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} 
+                                    shadowColor="rgba(0,0,0,0.15)" 
+                                    shadowBlur={10} 
+                                    shadowOffsetY={4} />;
                     
-                    return <Star key={s.id} x={s.x} y={s.y} numPoints={s.numPoints ?? 5} innerRadius={s.innerRadius ?? 20} outerRadius={s.outerRadius ?? 45} fill={s.fill} draggable onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} shadowColor="rgba(0,0,0,0.15)" shadowBlur={10} shadowOffsetY={4} />;
+                    return <Star 
+                                key={s.id} 
+                                x={s.x} 
+                                y={s.y} 
+                                numPoints={s.numPoints ?? 5} 
+                                innerRadius={s.innerRadius ?? 20} 
+                                outerRadius={s.outerRadius ?? 45} 
+                                fill={s.fill} 
+                                draggable 
+                                onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} 
+                                shadowColor="rgba(0,0,0,0.15)" 
+                                shadowBlur={10} 
+                                shadowOffsetY={4} />;
                 })}
             </Layer>
         </Stage>
