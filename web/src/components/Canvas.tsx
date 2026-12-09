@@ -32,6 +32,7 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [state, setState] = useState(initialState)
+    const [editingTextId, setEditingTextId] = useState<string | null>(null)
     const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
     const scaleBy = 1.05
@@ -85,8 +86,7 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
         }))
     }
 
-    const handleShapeDragEnd = function(id: string, e: Konva.KonvaEventObject<DragEvent>) {
-        const { x, y } = e.target.position();
+    const handleShapeMove = function(id: string, x: number, y: number) {
         setState(function(currentState) {
             const shape = currentState.shapes[id];
             if (!shape) return currentState;
@@ -100,6 +100,21 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
             };
         });
     };
+
+    function handleTextChange(id: string, text: string) {
+        setState((currentState) => {
+            const shape = currentState.shapes[id];
+            if (!shape || shape.type !== 'text') return currentState;
+
+            return {
+                ...currentState,
+                shapes: {
+                    ...currentState.shapes,
+                    [id]: { ...shape, text },
+                },
+            };
+        });
+    }
 
     function handleMouseDown(e: KonvaEventObject<MouseEvent>) {
         const pos = e.target.getStage()?.getRelativePointerPosition()
@@ -219,7 +234,11 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
                         key={id}
                         shape={state.shapes[id]}
                         draggable={tool === 'select'}
-                        onDragEnd={(e) => handleShapeDragEnd(id, e)}
+                        isEditing={editingTextId === id}
+                        onMove={handleShapeMove}
+                        onStartEdit={setEditingTextId}
+                        onStopEdit={() => setEditingTextId(null)}
+                        onTextChange={handleTextChange}
                     />
                 ))}
             </Layer>

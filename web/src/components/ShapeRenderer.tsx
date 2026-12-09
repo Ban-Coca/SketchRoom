@@ -1,14 +1,26 @@
-import { Rect, Text } from "react-konva";
-import type Konva from "konva";
+import { Rect } from "react-konva";
 import type { Shape } from "../state/type"
+import TextShapeView from "./TextShapeView";
 
 interface ShapeRendererProps {
     shape: Shape
     draggable: boolean
-    onDragEnd: (e: Konva.KonvaEventObject<DragEvent>) => void
+    isEditing: boolean
+    onMove: (id: string, x: number, y: number) => void
+    onStartEdit: (id: string) => void
+    onStopEdit: () => void
+    onTextChange: (id: string, text: string) => void
 }
 
-function ShapeRenderer ({ shape, draggable, onDragEnd }: ShapeRendererProps ) {
+function ShapeRenderer ({
+    shape,
+    draggable,
+    isEditing,
+    onMove,
+    onStartEdit,
+    onStopEdit,
+    onTextChange,
+}: ShapeRendererProps ) {
     switch (shape.type) {
         case 'rect': 
             return (
@@ -19,20 +31,19 @@ function ShapeRenderer ({ shape, draggable, onDragEnd }: ShapeRendererProps ) {
                     y={shape.y}
                     fill={shape.fill}
                     draggable={draggable}
-                    onDragEnd={onDragEnd}
+                    onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                 />
             )
         case 'text':
             return (
-                <Text
-                    width={shape.width}
-                    x={shape.x}
-                    y={shape.y}
-                    text={shape.text}
-                    fontSize={shape.fontSize}
+                <TextShapeView
+                    shape={shape}
+                    isEditing={isEditing}
                     draggable={draggable}
-                    onDragEnd={onDragEnd}
-                    fill={shape.fill}
+                    onStartEdit={onStartEdit}
+                    onStopEdit={onStopEdit}
+                    onTextChange={onTextChange}
+                    onMove={onMove}
                 />
             )
     }
