@@ -1,24 +1,38 @@
-import { Stage, Layer, Rect, Circle, Star, Shape } from "react-konva";
+import { Stage, Layer, Shape, Rect } from "react-konva";
 import { useEffect, useRef, useState } from "react";
 import type Konva from "konva"
+import ShapeRenderer from "./ShapeRenderer";
+import { addShape } from "../state/shapes";
+import type { BoardState, RectShape, Tool, ViewState } from "../state/type";
+import type { KonvaEventObject } from "konva/lib/Node";
 
-const INITIAL_SHAPES = [
-  { id: 'rect-1', type: 'rect', x: 80, y: 60, width: 120, height: 80, fill: '#FF6B6B', rotation: 5 },
-  { id: 'circle-1', type: 'circle', x: 350, y: 120, radius: 50, fill: '#4ECDC4' },
-  { id: 'rect-2', type: 'rect', x: 600, y: -80, width: 90, height: 90, fill: '#45B7D1', rotation: -10 },
-  { id: 'star-1', type: 'star', x: -150, y: 250, numPoints: 5, innerRadius: 20, outerRadius: 45, fill: '#FFE66D' },
-  { id: 'circle-2', type: 'circle', x: -400, y: -200, radius: 65, fill: '#DDA0DD' },
-  { id: 'rect-3', type: 'rect', x: 200, y: -350, width: 140, height: 60, fill: '#98D8C8', rotation: 15 },
-  { id: 'star-2', type: 'star', x: 500, y: 300, numPoints: 6, innerRadius: 25, outerRadius: 55, fill: '#F7DC6F' },
-  { id: 'circle-3', type: 'circle', x: -300, y: 450, radius: 40, fill: '#82E0AA' },
-  { id: 'rect-4', type: 'rect', x: -550, y: 100, width: 100, height: 100, fill: '#F1948A', rotation: -20 },
-  { id: 'star-3', type: 'star', x: 750, y: -250, numPoints: 5, innerRadius: 30, outerRadius: 60, fill: '#AED6F1' },
-  { id: 'circle-4', type: 'circle', x: 100, y: 550, radius: 55, fill: '#D2B4DE' },
-];
+const initialState: BoardState = {
+    shapes: {
+        r1: { id: 'r1', type: 'rect', x: 100, y: 100, width: 160, height: 100, fill: '#f87171' },
+        t1: { id: 't1', type: 'text', x: 120, y: 240, width: 200, height: 30, text: 'Hello Sketchroom', fontSize: 24, fill: '#ffffff' },
+    },
+    order: ['r1', 't1']
+}
 
-export default function Canvas(){
+interface CanvasProps {
+    tool: Tool
+    onToolChange: (tool: Tool) => void 
+}
+
+interface Draft {
+  startX: number
+  startY: number
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export default function Canvas({ tool, onToolChange }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
-    const [shapes, setShapes] = useState(INITIAL_SHAPES)
+    const [draft, setDraft] = useState<Draft | null>(null)
+    const [state, setState] = useState(initialState)
+    const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
     const scaleBy = 1.05
 
@@ -35,42 +49,115 @@ export default function Canvas(){
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();
-        const stage = stageRef.current;
-        if (!stage) return;
+        const stage = stageRef.current
+        if (!stage) return
 
-        const oldScale = stage.scaleX();
-        const pointer = stage.getPointerPosition();
-        if (!pointer) return;
+        const oldScale = view.scale
+        const pointer = stage.getPointerPosition()
+        if (!pointer) return
 
         const mousePointTo = {
-            x: (pointer.x - stage.x()) / oldScale,
-            y: (pointer.y - stage.y()) / oldScale,
-        };
+            x: (pointer.x - view.x) / oldScale,
+            y: (pointer.y - view.y) / oldScale,
+        }
 
-        let direction = e.evt.deltaY > 0 ? -1 : 1;
-        if (e.evt.ctrlKey) { direction = -direction; }
-        let newScale = direction > 0 ? oldScale * scaleBy : oldScale / scaleBy;
-        newScale = Math.max(0.1, Math.min(10, newScale));
-        stage.scale({ x: newScale, y: newScale });
-        stage.position({
+        let direction = e.evt.deltaY > 0 ? -1 : 1
+        if (e.evt.ctrlKey) direction = -direction
+        const newScale = Math.max(
+            0.1,
+            Math.min(10, direction > 0 ? oldScale * scaleBy : oldScale / scaleBy),
+        )
+
+        setView({
+            scale: newScale,
             x: pointer.x - mousePointTo.x * newScale,
             y: pointer.y - mousePointTo.y * newScale,
-        });
-    };
+        })
+    }
+
+    const handleViewDragMove = function(e: Konva.KonvaEventObject<DragEvent>) {
+        if (e.target !== stageRef.current) return
+
+        setView((currentView) => ({
+            ...currentView,
+            x: e.target.x(),
+            y: e.target.y(),
+        }))
+    }
 
     const handleShapeDragEnd = function(id: string, e: Konva.KonvaEventObject<DragEvent>) {
-        const position = e.target.position();
-        setShapes(function(currentShapes) {
-        return currentShapes.map(function(shape) {
-            return shape.id === id
-            ? Object.assign({}, shape, position)
-            : shape;
-        });
+        const { x, y } = e.target.position();
+        setState(function(currentState) {
+            const shape = currentState.shapes[id];
+            if (!shape) return currentState;
+
+            return {
+                ...currentState,
+                shapes: {
+                    ...currentState.shapes,
+                    [id]: { ...shape, x, y }
+                }
+            };
         });
     };
 
+    function handleMouseDown(e: KonvaEventObject<MouseEvent>) {
+        if(tool !== 'rect') return
+        if (e.target !== e.target.getStage()) return
+        const pos = e.target.getStage()?.getRelativePointerPosition()
+        if (!pos) return
+        setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
+    }
+
+    function handleMouseMove(e: KonvaEventObject<MouseEvent>) {
+        if (!draft) return
+        const pos = e.target.getStage()?.getRelativePointerPosition()
+        if (!pos) return
+        setDraft({
+            ...draft,
+            x: Math.min(draft.startX, pos.x),
+            y: Math.min(draft.startY, pos.y),
+            width: Math.abs(pos.x - draft.startX),
+            height: Math.abs(pos.y - draft.startY),
+        })
+    }
+
+    function handleMouseUp() {
+        if (!draft) return
+
+        const tooSmall = draft.width * view.scale < 5 && draft.height * view.scale < 5
+
+        const shape: RectShape = {
+            id: crypto.randomUUID(),
+            type: 'rect',
+            x: tooSmall ? draft.startX : draft.x,
+            y: tooSmall ? draft.startY : draft.y,
+            width: tooSmall ? 120 : draft.width,
+            height: tooSmall ? 80 : draft.height,
+            fill: '#60a5fa',
+        }
+
+        setState((s) => addShape(s, shape))
+        setDraft(null)
+        onToolChange('select')
+    }
+
     return (
-        <Stage ref={stageRef} width={size.width} height={size.height} draggable onWheel={handleWheel}>
+        <Stage 
+            ref={stageRef} 
+            width={size.width} 
+            height={size.height} 
+            x={view.x}
+            y={view.y}
+            scaleX={view.scale}
+            scaleY={view.scale}
+            draggable={tool == 'select'}
+            onWheel={handleWheel}
+            onDragMove={handleViewDragMove}
+            onDragEnd={handleViewDragMove}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}>
             <Layer>
                 <Shape
                     listening={false}
@@ -97,49 +184,25 @@ export default function Canvas(){
                         context.fillStrokeShape(shape)
                     }}
                 />
-                {shapes.map(function(s) {
-                    if (s.type === 'rect') 
-                        return <Rect 
-                                    key={s.id} 
-                                    x={s.x} 
-                                    y={s.y} 
-                                    width={s.width} 
-                                    height={s.height} 
-                                    fill={s.fill} 
-                                    cornerRadius={8} 
-                                    rotation={s.rotation||0} 
-                                    draggable 
-                                    onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} 
-                                    shadowColor="rgba(0,0,0,0.15)" 
-                                    shadowBlur={10} 
-                                    shadowOffsetY={4} />;
-                    
-                    if (s.type === 'circle') 
-                        return <Circle 
-                                    key={s.id} 
-                                    x={s.x} y={s.y} 
-                                    radius={s.radius} 
-                                    fill={s.fill} 
-                                    draggable 
-                                    onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} 
-                                    shadowColor="rgba(0,0,0,0.15)" 
-                                    shadowBlur={10} 
-                                    shadowOffsetY={4} />;
-                    
-                    return <Star 
-                                key={s.id} 
-                                x={s.x} 
-                                y={s.y} 
-                                numPoints={s.numPoints ?? 5} 
-                                innerRadius={s.innerRadius ?? 20} 
-                                outerRadius={s.outerRadius ?? 45} 
-                                fill={s.fill} 
-                                draggable 
-                                onDragEnd={function(e) { handleShapeDragEnd(s.id, e); }} 
-                                shadowColor="rgba(0,0,0,0.15)" 
-                                shadowBlur={10} 
-                                shadowOffsetY={4} />;
-                })}
+                {draft && (
+                    <Rect
+                        x={draft.x}
+                        y={draft.y}
+                        width={draft.width}
+                        height={draft.height}
+                        fill="#60a5fa"
+                        opacity={0.5}
+                        listening={false}
+                    />
+                )}
+                {state.order.map((id) => (
+                    <ShapeRenderer
+                        key={id}
+                        shape={state.shapes[id]}
+                        draggable={tool === 'select'}
+                        onDragEnd={(e) => handleShapeDragEnd(id, e)}
+                    />
+                ))}
             </Layer>
         </Stage>
     )
