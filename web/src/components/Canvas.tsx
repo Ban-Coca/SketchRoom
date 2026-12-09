@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
 import { addShape } from "../state/shapes";
-import type { BoardState, RectShape, Tool, ViewState } from "../state/type";
+import type { BoardState, RectShape, TextShape, Tool, ViewState } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 
 const initialState: BoardState = {
@@ -102,11 +102,30 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
     };
 
     function handleMouseDown(e: KonvaEventObject<MouseEvent>) {
-        if(tool !== 'rect') return
-        if (e.target !== e.target.getStage()) return
         const pos = e.target.getStage()?.getRelativePointerPosition()
         if (!pos) return
-        setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
+
+        if(tool === 'rect') {
+            setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
+            return
+        }
+        
+        if(tool === 'text') {
+            const shape: TextShape = {
+                id: crypto.randomUUID(),
+                type: 'text',
+                x: pos.x,
+                y: pos.y,
+                width: 200,
+                height: 30,
+                text: 'Text',
+                fontSize: 20,
+                fill: "#ffffff"
+            }
+            setState((s) => addShape(s, shape))
+            onToolChange('select')
+        }
+        
     }
 
     function handleMouseMove(e: KonvaEventObject<MouseEvent>) {
