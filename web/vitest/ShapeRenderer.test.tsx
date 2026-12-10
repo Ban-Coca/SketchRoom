@@ -21,12 +21,13 @@ const createProps = () => ({
   onStopEdit: vi.fn(),
   onTextChange: vi.fn(),
   onSelect: vi.fn(),
+  onResize: vi.fn(),
   isSelected: false,
 })
 
 describe('ShapeRenderer', () => {
-  it('renders a rectangle and reports its drag position', () => {
-    const props = createProps()
+  it('renders a selected rectangle and reports drag and resize changes', () => {
+    const props = { ...createProps(), isSelected: true }
     const shape = {
       id: 'rect-1',
       type: 'rect' as const,
@@ -46,8 +47,13 @@ describe('ShapeRenderer', () => {
       x: 10,
       y: 20,
       fill: '#ff0000',
+      stroke: '#3b82f6',
+      strokeWidth: 2,
       draggable: true,
     })
+
+    element?.props.onMouseDown()
+    expect(props.onSelect).toHaveBeenCalledWith('rect-1')
 
     element?.props.onDragEnd({
       target: {
@@ -57,6 +63,26 @@ describe('ShapeRenderer', () => {
     })
 
     expect(props.onMove).toHaveBeenCalledWith('rect-1', 35, 45)
+
+    const target = {
+      x: () => 35,
+      y: () => 45,
+      width: () => 100,
+      height: () => 50,
+      scaleX: vi.fn(() => 1.5),
+      scaleY: vi.fn(() => 2),
+    }
+
+    element?.props.onTransformEnd({ target })
+
+    expect(target.scaleX).toHaveBeenLastCalledWith(1)
+    expect(target.scaleY).toHaveBeenLastCalledWith(1)
+    expect(props.onResize).toHaveBeenCalledWith('rect-1', {
+      x: 35,
+      y: 45,
+      width: 150,
+      height: 100,
+    })
   })
 
   it('delegates text shapes to TextShapeView', () => {
@@ -91,6 +117,7 @@ describe('ShapeRenderer', () => {
       onTextChange: props.onTextChange,
       onMove: props.onMove,
       onSelect: props.onSelect,
+      onResize: props.onResize,
     })
   })
 })
