@@ -2,7 +2,7 @@ import { Stage, Layer, Shape, Rect, Transformer } from "react-konva";
 import { useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
-import { addShape, updateShape } from "../state/shapes";
+import { addShape, deleteShape, updateShape } from "../state/shapes";
 import type { BoardState, RectShape, TextShape, Tool, ViewState } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
@@ -42,7 +42,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     const stageRef = useRef<Konva.Stage | null>(null)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [state, setState] = useState(initialState)
-    const [editingTextId, setEditingTextId] = useState<string | null>(null)
+    const [editingId, setEditingId] = useState<string | null>(null)
     const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
     const trRef = useRef<Konva.Transformer>(null)
@@ -64,11 +64,29 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
         const tr = trRef.current
         if (!tr) return
 
-        const node = selectedId && selectedId !== editingTextId ? tr.getStage()?.findOne('#' + selectedId) : undefined
+        const node = selectedId && selectedId !== editingId ? tr.getStage()?.findOne('#' + selectedId) : undefined
 
         tr.nodes(node ? [node] : [])
         tr.getLayer()?.batchDraw()
-    }, [selectedId, editingTextId, state])
+    }, [selectedId, editingId, state])
+
+    useEffect(() => {
+        function handleKeyDown(e: KeyboardEvent) {
+            if (e.key !== 'Delete' && e.key !== 'Backspace') return
+            if(!selectedId || editingId) return
+
+            const tag = (e.target as HTMLElement).tagName
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return
+
+            e.preventDefault()
+            setState((s) => deleteShape(s, selectedId))
+            onSelectedIdChange(null)
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+
+    }, [selectedId, editingId, onSelectedIdChange])
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();
@@ -269,10 +287,10 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                         key={id}
                         shape={state.shapes[id]}
                         draggable={tool === 'select'}
-                        isEditing={editingTextId === id}
+                        isEditing={editingId === id}
                         onMove={handleShapeMove}
-                        onStartEdit={setEditingTextId}
-                        onStopEdit={() => setEditingTextId(null)}
+                        onStartEdit={setEditingId}
+                        onStopEdit={() => setEditingId(null)}
                         onTextChange={handleTextChange}
                         onSelect={handleSelect}
                         isSelected={selectedId === id}
