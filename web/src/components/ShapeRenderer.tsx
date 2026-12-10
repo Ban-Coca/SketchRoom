@@ -10,6 +10,9 @@ interface ShapeRendererProps {
     onStartEdit: (id: string) => void
     onStopEdit: () => void
     onTextChange: (id: string, text: string) => void
+    onSelect: (id: string) => void
+    isSelected: boolean
+    onResize: (id: string, changes: Partial<Shape>) => void
 }
 
 function ShapeRenderer ({
@@ -20,18 +23,40 @@ function ShapeRenderer ({
     onStartEdit,
     onStopEdit,
     onTextChange,
+    onSelect,
+    isSelected,
+    onResize
 }: ShapeRendererProps ) {
     switch (shape.type) {
         case 'rect': 
             return (
                 <Rect
+                    id={shape.id}
                     height={shape.height}
                     width={shape.width}
                     x={shape.x}
                     y={shape.y}
                     fill={shape.fill}
+                    stroke={isSelected ? '#3b82f6' : undefined}
+                    strokeWidth={isSelected ? 2 : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
+                    onMouseDown={() => onSelect(shape.id)}
+                    onTransformEnd={(e) => {
+                        const node = e.target
+                        const scaleX = node.scaleX()
+                        const scaleY = node.scaleY()
+
+                        node.scaleX(1)
+                        node.scaleY(1)
+
+                        onResize(shape.id, {
+                            x: node.x(),
+                            y: node.y(),
+                            width: Math.max(10, node.width() * scaleX),
+                            height: Math.max(10, node.height() * scaleY)
+                        })
+                    }}
                 />
             )
         case 'text':
@@ -39,11 +64,14 @@ function ShapeRenderer ({
                 <TextShapeView
                     shape={shape}
                     isEditing={isEditing}
+                    isSelected={isSelected}
                     draggable={draggable}
                     onStartEdit={onStartEdit}
                     onStopEdit={onStopEdit}
                     onTextChange={onTextChange}
                     onMove={onMove}
+                    onSelect={onSelect}
+                    onResize={onResize}
                 />
             )
     }

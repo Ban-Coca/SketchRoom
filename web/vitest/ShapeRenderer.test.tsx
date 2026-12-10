@@ -20,6 +20,8 @@ const createProps = () => ({
   onStartEdit: vi.fn(),
   onStopEdit: vi.fn(),
   onTextChange: vi.fn(),
+  onSelect: vi.fn(),
+  isSelected: false,
 })
 
 describe('ShapeRenderer', () => {
@@ -75,17 +77,20 @@ describe('ShapeRenderer', () => {
       ...props,
       shape,
       isEditing: true,
+      isSelected: true,
     })
 
     expect(element?.type).toBe(textShapeViewMock)
     expect(element?.props).toMatchObject({
       shape,
       isEditing: true,
+      isSelected: true,
       draggable: true,
       onStartEdit: props.onStartEdit,
       onStopEdit: props.onStopEdit,
       onTextChange: props.onTextChange,
       onMove: props.onMove,
+      onSelect: props.onSelect,
     })
   })
 })

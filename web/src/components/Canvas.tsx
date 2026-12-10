@@ -1,10 +1,11 @@
-import { Stage, Layer, Shape, Rect } from "react-konva";
+import { Stage, Layer, Shape, Rect, Transformer } from "react-konva";
 import { useEffect, useRef, useState } from "react";
-import type Konva from "konva"
+import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
-import { addShape } from "../state/shapes";
+import { addShape, updateShape } from "../state/shapes";
 import type { BoardState, RectShape, TextShape, Tool, ViewState } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
+import type { Shape as ShapeType } from "../state/type";
 
 const initialState: BoardState = {
     shapes: {
@@ -14,9 +15,18 @@ const initialState: BoardState = {
     order: ['r1', 't1']
 }
 
+const allAnchors = [
+  'top-left', 'top-center', 'top-right',
+  'middle-left', 'middle-right',
+  'bottom-left', 'bottom-center', 'bottom-right',
+]
+const textAnchors = ['middle-left', 'middle-right']
+
 interface CanvasProps {
     tool: Tool
     onToolChange: (tool: Tool) => void 
+    selectedId: string | null
+    onSelectedIdChange: (id: string | null) => void
 }
 
 interface Draft {
@@ -28,14 +38,16 @@ interface Draft {
   height: number
 }
 
-export default function Canvas({ tool, onToolChange }: CanvasProps){
+export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdChange }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [state, setState] = useState(initialState)
     const [editingTextId, setEditingTextId] = useState<string | null>(null)
     const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
+    const trRef = useRef<Konva.Transformer>(null)
     const scaleBy = 1.05
+    const selectedShape = selectedId ? state.shapes[selectedId] : undefined
 
     useEffect(function() {
         function handleResize() {
@@ -47,6 +59,16 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
             window.removeEventListener("resize", handleResize)
         }
     }, [])
+
+    useEffect(() => {
+        const tr = trRef.current
+        if (!tr) return
+
+        const node = selectedId && selectedId !== editingTextId ? tr.getStage()?.findOne('#' + selectedId) : undefined
+
+        tr.nodes(node ? [node] : [])
+        tr.getLayer()?.batchDraw()
+    }, [selectedId, editingTextId, state])
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();
@@ -120,6 +142,10 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
         const pos = e.target.getStage()?.getRelativePointerPosition()
         if (!pos) return
 
+        if (tool === 'select' && e.target === e.target.getStage()) {
+            onSelectedIdChange(null)
+        }
+
         if(tool === 'rect') {
             setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
             return
@@ -174,6 +200,15 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
         setState((s) => addShape(s, shape))
         setDraft(null)
         onToolChange('select')
+    }
+
+    function handleSelect(id: string) {
+        if (tool !== 'select') return
+        onSelectedIdChange(id)
+    }
+
+    function handleResize(id: string, changes: Partial<ShapeType>) {
+        setState((s) => updateShape(s, id, changes))
     }
 
     return (
@@ -239,8 +274,21 @@ export default function Canvas({ tool, onToolChange }: CanvasProps){
                         onStartEdit={setEditingTextId}
                         onStopEdit={() => setEditingTextId(null)}
                         onTextChange={handleTextChange}
+                        onSelect={handleSelect}
+                        isSelected={selectedId === id}
+                        onResize={handleResize}
                     />
                 ))}
+
+                <Transformer
+                    ref={trRef}
+                    rotateEnabled={false}
+                    keepRatio={false}
+                    enabledAnchors={selectedShape?.type === 'text' ? textAnchors : allAnchors}
+                    boundBoxFunc={(oldBox, newBox) => 
+                        newBox.width < 10 || newBox.height < 10 ? oldBox : newBox
+                    }
+                />
             </Layer>
         </Stage>
     )

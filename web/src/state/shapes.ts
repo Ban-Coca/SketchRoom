@@ -7,10 +7,10 @@ function addShape(state: BoardState, shape: Shape): BoardState {
     }
 }
 
-function updateShape(state: BoardState, shape: Shape, id: string, changes: Partial<Shape>): BoardState {
+function updateShape(state: BoardState, id: string, changes: Partial<Shape>): BoardState {
     return {
         shapes: { ...state.shapes, [id]: { ...state.shapes[id], ...changes } as Shape },
-        order: [...state.order, shape.id]
+        order: state.order
     }
 }
 
