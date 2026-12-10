@@ -14,15 +14,30 @@ function App() {
   }
 
   return (
-    <>
-      <Toolbar tool={tool} onToolChange={handleToolChange}/>
-      <Canvas
-        tool={tool}
-        onToolChange={handleToolChange}
-        selectedId={selectedId}
-        onSelectedIdChange={setSelectedId}
-      />
-    </>
+    <div className="editor-shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <span>SketchRoom</span>
+        </div>
+        <span className="topbar-divider" aria-hidden="true" />
+        <span className="board-name">Untitled board</span>
+        <span className="topbar-spacer" />
+        <span className="workspace-label">Design workspace</span>
+      </header>
+      <main className="editor-main">
+        <Toolbar tool={tool} onToolChange={handleToolChange} />
+        <section className="canvas-panel" aria-label="Drawing canvas">
+          <Canvas
+            tool={tool}
+            onToolChange={handleToolChange}
+            selectedId={selectedId}
+            onSelectedIdChange={setSelectedId}
+          />
+          <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
+        </section>
+      </main>
+    </div>
   )
 }
 

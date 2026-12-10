@@ -40,24 +40,29 @@ interface Draft {
 
 export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdChange }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
+    const surfaceRef = useRef<HTMLDivElement | null>(null)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [state, setState] = useState(initialState)
     const [editingId, setEditingId] = useState<string | null>(null)
     const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
-    const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
+    const [size, setSize] = useState({ width: 0, height: 0 })
     const trRef = useRef<Konva.Transformer>(null)
     const scaleBy = 1.05
     const selectedShape = selectedId ? state.shapes[selectedId] : undefined
 
     useEffect(function() {
-        function handleResize() {
-            setSize({ width: window.innerWidth, height: window.innerHeight })
+        const surface = surfaceRef.current
+        if (!surface) return
+
+        function updateSize(element: HTMLDivElement) {
+            const { width, height } = element.getBoundingClientRect()
+            setSize({ width, height })
         }
 
-        window.addEventListener("resize", handleResize)
-        return function() {
-            window.removeEventListener("resize", handleResize)
-        }
+        const observer = new ResizeObserver(() => updateSize(surface))
+        observer.observe(surface)
+        updateSize(surface)
+        return () => observer.disconnect()
     }, [])
 
     useEffect(() => {
@@ -230,22 +235,23 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     }
 
     return (
-        <Stage 
-            ref={stageRef} 
-            width={size.width} 
-            height={size.height} 
-            x={view.x}
-            y={view.y}
-            scaleX={view.scale}
-            scaleY={view.scale}
-            draggable={tool == 'select'}
-            onWheel={handleWheel}
-            onDragMove={handleViewDragMove}
-            onDragEnd={handleViewDragMove}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}>
-            <Layer>
+        <div className="canvas-surface" ref={surfaceRef}>
+            <Stage
+                ref={stageRef}
+                width={size.width}
+                height={size.height}
+                x={view.x}
+                y={view.y}
+                scaleX={view.scale}
+                scaleY={view.scale}
+                draggable={tool == 'select'}
+                onWheel={handleWheel}
+                onDragMove={handleViewDragMove}
+                onDragEnd={handleViewDragMove}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}>
+                <Layer>
                 <Shape
                     listening={false}
                     fill="#ccc"
@@ -307,7 +313,8 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                         newBox.width < 10 || newBox.height < 10 ? oldBox : newBox
                     }
                 />
-            </Layer>
-        </Stage>
+                </Layer>
+            </Stage>
+        </div>
     )
 }
