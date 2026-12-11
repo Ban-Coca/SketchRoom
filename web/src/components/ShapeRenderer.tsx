@@ -1,4 +1,4 @@
-import { Rect } from "react-konva";
+import { Ellipse, Rect } from "react-konva";
 import type { Shape } from "../state/type"
 import TextShapeView from "./TextShapeView";
 
@@ -72,6 +72,45 @@ function ShapeRenderer ({
                     onMove={onMove}
                     onSelect={onSelect}
                     onResize={onResize}
+                />
+            )
+        case 'ellipse':
+            return (
+                <Ellipse
+                    id={shape.id}
+                    x={shape.x + shape.width / 2}
+                    y={shape.y + shape.height / 2}
+                    radiusX={shape.width / 2}
+                    radiusY={shape.height / 2}
+                    fill={shape.fill}
+                    stroke={isSelected ? '#3b82f6' : undefined}
+                    strokeWidth={isSelected ? 2 : undefined}
+                    draggable={draggable}
+                    onDragEnd={(e) => onMove(
+                        shape.id,
+                        e.target.x() - e.target.width() / 2,
+                        e.target.y() - e.target.height() / 2
+                    )}
+                    onMouseDown={() => onSelect(shape.id)}
+                    onTransformEnd={(e) => {
+                        const node = e.target
+                        const scaleX = node.scaleX()
+                        const scaleY = node.scaleY()
+                        const width = Math.max(10, node.width() * scaleX)
+                        const height = Math.max(10, node.height() * scaleY)
+                        const centerX = node.x()
+                        const centerY = node.y()
+
+                        node.scaleX(1)
+                        node.scaleY(1)
+
+                        onResize(shape.id, {
+                            x: centerX - width / 2,
+                            y: centerY - height / 2,
+                            width,
+                            height
+                        })
+                    }}
                 />
             )
     }

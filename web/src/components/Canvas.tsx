@@ -1,9 +1,9 @@
-import { Stage, Layer, Shape, Rect, Transformer } from "react-konva";
+import { Stage, Layer, Shape, Rect, Ellipse, Transformer } from "react-konva";
 import { useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
 import { addShape, deleteShape, updateShape } from "../state/shapes";
-import type { BoardState, RectShape, TextShape, Tool, ViewState } from "../state/type";
+import type { BoardState, EllipseShape, RectShape, TextShape, Tool, ViewState } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 
@@ -169,7 +169,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
             onSelectedIdChange(null)
         }
 
-        if(tool === 'rect') {
+        if(tool === 'rect' || tool === 'ellipse') {
             setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
             return
         }
@@ -210,15 +210,25 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
 
         const tooSmall = draft.width * view.scale < 5 && draft.height * view.scale < 5
 
-        const shape: RectShape = {
-            id: crypto.randomUUID(),
-            type: 'rect',
-            x: tooSmall ? draft.startX : draft.x,
-            y: tooSmall ? draft.startY : draft.y,
-            width: tooSmall ? 120 : draft.width,
-            height: tooSmall ? 80 : draft.height,
-            fill: '#60a5fa',
-        }
+        const shape: RectShape | EllipseShape = tool === 'ellipse'
+            ? {
+                id: crypto.randomUUID(),
+                type: 'ellipse',
+                x: tooSmall ? draft.startX : draft.x,
+                y: tooSmall ? draft.startY : draft.y,
+                width: tooSmall ? 120 : draft.width,
+                height: tooSmall ? 80 : draft.height,
+                fill: '#60a5fa',
+            }
+            : {
+                id: crypto.randomUUID(),
+                type: 'rect',
+                x: tooSmall ? draft.startX : draft.x,
+                y: tooSmall ? draft.startY : draft.y,
+                width: tooSmall ? 120 : draft.width,
+                height: tooSmall ? 80 : draft.height,
+                fill: '#60a5fa',
+            }
 
         setState((s) => addShape(s, shape))
         setDraft(null)
@@ -278,15 +288,27 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                     }}
                 />
                 {draft && (
-                    <Rect
-                        x={draft.x}
-                        y={draft.y}
-                        width={draft.width}
-                        height={draft.height}
-                        fill="#60a5fa"
-                        opacity={0.5}
-                        listening={false}
-                    />
+                    tool === 'ellipse' ? (
+                        <Ellipse
+                            x={draft.x + draft.width / 2}
+                            y={draft.y + draft.height / 2}
+                            radiusX={draft.width / 2}
+                            radiusY={draft.height / 2}
+                            fill="#60a5fa"
+                            opacity={0.5}
+                            listening={false}
+                        />
+                    ) : (
+                        <Rect
+                            x={draft.x}
+                            y={draft.y}
+                            width={draft.width}
+                            height={draft.height}
+                            fill="#60a5fa"
+                            opacity={0.5}
+                            listening={false}
+                        />
+                    )
                 )}
                 {state.order.map((id) => (
                     <ShapeRenderer

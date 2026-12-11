@@ -18,7 +18,12 @@ export interface TextShape extends BaseShape {
     fill: string
 }
 
-export type Shape = RectShape | TextShape
+export interface EllipseShape extends BaseShape {
+    type: 'ellipse',
+    fill: string
+}
+
+export type Shape = RectShape | TextShape | EllipseShape
 
 export interface BoardState {
   shapes: Record<string, Shape>
@@ -31,4 +36,4 @@ export interface ViewState {
   scale: number
 }
 
-export type Tool = 'select' | 'rect' | 'text'
+export type Tool = 'select' | 'rect' | 'text' | 'ellipse' | 'arrow' | 'freedraw' 

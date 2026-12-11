@@ -3,10 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 import ShapeRenderer from '../src/components/ShapeRenderer'
 
 const rectMock = vi.hoisted(() => vi.fn(() => null))
+const ellipseMock = vi.hoisted(() => vi.fn(() => null))
 const textShapeViewMock = vi.hoisted(() => vi.fn(() => null))
 
 vi.mock('react-konva', () => ({
   Rect: rectMock,
+  Ellipse: ellipseMock,
 }))
 
 vi.mock('../src/components/TextShapeView', () => ({
@@ -80,6 +82,66 @@ describe('ShapeRenderer', () => {
     expect(props.onResize).toHaveBeenCalledWith('rect-1', {
       x: 35,
       y: 45,
+      width: 150,
+      height: 100,
+    })
+  })
+
+  it('renders an ellipse using center coordinates and reports top-left drag and resize changes', () => {
+    const props = { ...createProps(), isSelected: true }
+    const shape = {
+      id: 'ellipse-1',
+      type: 'ellipse' as const,
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 50,
+      fill: '#00ff00',
+    }
+
+    const element = ShapeRenderer({ ...props, shape })
+
+    expect(element?.type).toBe(ellipseMock)
+    expect(element?.props).toMatchObject({
+      x: 60,
+      y: 45,
+      radiusX: 50,
+      radiusY: 25,
+      fill: '#00ff00',
+      stroke: '#3b82f6',
+      strokeWidth: 2,
+      draggable: true,
+    })
+
+    element?.props.onMouseDown()
+    expect(props.onSelect).toHaveBeenCalledWith('ellipse-1')
+
+    element?.props.onDragEnd({
+      target: {
+        x: () => 90,
+        y: () => 70,
+        width: () => 100,
+        height: () => 50,
+      },
+    })
+    expect(props.onMove).toHaveBeenCalledWith('ellipse-1', 40, 45)
+
+    const target = {
+      x: () => 90,
+      y: () => 70,
+      width: () => 100,
+      height: () => 50,
+      scaleX: vi.fn(() => 1.5),
+      scaleY: vi.fn(() => 2),
+    }
+
+    element?.props.onTransformEnd({ target })
+
+    expect(target.scaleX).toHaveBeenLastCalledWith(1)
+    expect(target.scaleY).toHaveBeenLastCalledWith(1)
+    expect(props.onResize).toHaveBeenCalledWith('ellipse-1', {
+      x: 15,
+      y: 20,
       width: 150,
       height: 100,
     })
