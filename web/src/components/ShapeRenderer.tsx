@@ -1,4 +1,4 @@
-import { Ellipse, Rect } from "react-konva";
+import { Ellipse, Rect, Arrow } from "react-konva";
 import type { Shape } from "../state/type"
 import TextShapeView from "./TextShapeView";
 
@@ -109,6 +109,37 @@ function ShapeRenderer ({
                             y: centerY - height / 2,
                             width,
                             height
+                        })
+                    }}
+                />
+            )
+
+        case 'arrow':
+            return (
+                <Arrow
+                    id={shape.id}
+                    x={shape.x}
+                    y={shape.y}
+                    points={shape.points}
+                    fill={shape.stroke}
+                    stroke={shape.stroke}
+                    strokeWidth={shape.strokeWidth}
+                    hitStrokeWidth={20}
+                    draggable={draggable}
+                    onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
+                    onMouseDown={() => onSelect(shape.id)}
+                    onTransformEnd={(e) => {
+                        const node = e.target
+                        const scaleX = node.scaleX()
+                        const scaleY = node.scaleY()
+
+                        node.scaleX(1)
+                        node.scaleY(1)
+
+                        onResize(shape.id, {
+                            x: node.x(),
+                            y: node.y(),
+                            points: shape.points.map((p, i) => (i % 2 === 0 ? p * scaleX : p * scaleY))
                         })
                     }}
                 />

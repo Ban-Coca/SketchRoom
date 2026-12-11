@@ -2,28 +2,45 @@ export interface BaseShape {
     id: string,
     x: number,
     y: number,
+}
+
+export interface BoxShape extends BaseShape {
     width: number,
     height: number
 }
 
-export interface RectShape extends BaseShape {
-    type: 'rect'
+export interface RectShape extends BoxShape {
+    type: 'rect';
     fill: string
 }
 
-export interface TextShape extends BaseShape {
-    type: 'text',
+export interface TextShape extends BoxShape {
+    type: 'text';
     text: string,
-    fontSize: number
+    fontSize: number,
     fill: string
 }
 
-export interface EllipseShape extends BaseShape {
-    type: 'ellipse',
+export interface EllipseShape extends BoxShape {
+    type: 'ellipse';
     fill: string
 }
 
-export type Shape = RectShape | TextShape | EllipseShape
+export interface ArrowShape extends BaseShape {
+    type: 'arrow';
+    points: number[],
+    stroke: string,
+    strokeWidth: number
+}
+
+export interface FreedrawShape extends BaseShape {
+    type: 'arrow';
+    points: number[],
+    stroke: string,
+    strokeWidth: number
+}
+
+export type Shape = RectShape | TextShape | EllipseShape | ArrowShape | FreedrawShape
 
 export interface BoardState {
   shapes: Record<string, Shape>

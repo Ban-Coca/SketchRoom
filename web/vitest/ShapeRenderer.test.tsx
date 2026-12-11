@@ -4,11 +4,13 @@ import ShapeRenderer from '../src/components/ShapeRenderer'
 
 const rectMock = vi.hoisted(() => vi.fn(() => null))
 const ellipseMock = vi.hoisted(() => vi.fn(() => null))
+const arrowMock = vi.hoisted(() => vi.fn(() => null))
 const textShapeViewMock = vi.hoisted(() => vi.fn(() => null))
 
 vi.mock('react-konva', () => ({
   Rect: rectMock,
   Ellipse: ellipseMock,
+  Arrow: arrowMock,
 }))
 
 vi.mock('../src/components/TextShapeView', () => ({
@@ -181,5 +183,33 @@ describe('ShapeRenderer', () => {
       onSelect: props.onSelect,
       onResize: props.onResize,
     })
+  })
+
+  it('renders arrows with a visible shaft and reports selection', () => {
+    const props = createProps()
+    const shape = {
+      id: 'arrow-1',
+      type: 'arrow' as const,
+      x: 10,
+      y: 20,
+      points: [0, 0, 80, 40],
+      stroke: '#60a5fa',
+      strokeWidth: 3,
+    }
+
+    const element = ShapeRenderer({ ...props, shape })
+
+    expect(element?.type).toBe(arrowMock)
+    expect(element?.props).toMatchObject({
+      x: 10,
+      y: 20,
+      points: [0, 0, 80, 40],
+      fill: '#60a5fa',
+      stroke: '#60a5fa',
+      strokeWidth: 3,
+    })
+
+    element?.props.onMouseDown()
+    expect(props.onSelect).toHaveBeenCalledWith('arrow-1')
   })
 })
