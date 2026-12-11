@@ -1,4 +1,14 @@
-import { IconArrowBarRight, IconCircle, IconLetterT, IconPencil, IconPointer2, IconRectangle, IconSticker } from '@tabler/icons-react'
+import {
+  IconArrowBackUp,
+  IconArrowBarRight,
+  IconArrowForwardUp,
+  IconCircle,
+  IconLetterT,
+  IconPencil,
+  IconPointer2,
+  IconRectangle,
+  IconSticker,
+} from '@tabler/icons-react'
 import type { Tool } from '../state/type'
 
 interface ToolbarProps {
@@ -6,59 +16,67 @@ interface ToolbarProps {
   onToolChange: (tool: Tool) => void
 }
 
-const toolGroups = [
-  {
-    label: 'Tools',
-    tools: [
-      { id: 'select', label: 'Select', icon: IconPointer2 },
-      { id: 'rect', label: 'Rectangle', icon: IconRectangle },
-      { id: 'text', label: 'Text', icon: IconLetterT },
-      { id: 'ellipse', label: 'Ellipse', icon: IconCircle },
-      { id: 'arrow', label: 'Arrow', icon: IconArrowBarRight },
-      { id: 'freedraw', label: 'Draw', icon: IconPencil },
-      { id: 'sticky', label: 'Sticky Note', icon: IconSticker}
-
-    ],
-  },
-] satisfies {
+type ToolbarItem = {
+  id: Tool | 'undo' | 'redo'
   label: string
-  tools: { id: Tool; label: string; icon: typeof IconPointer2 }[]
-}[]
+  shortcut?: string
+  icon: typeof IconPointer2
+  group: 'selection' | 'shapes' | 'text' | 'history'
+}
+
+const toolbarItems: ToolbarItem[] = [
+  { id: 'select', label: 'Select', shortcut: 'V', icon: IconPointer2, group: 'selection' },
+  { id: 'rect', label: 'Rectangle', shortcut: 'R', icon: IconRectangle, group: 'shapes' },
+  { id: 'ellipse', label: 'Ellipse', shortcut: 'O', icon: IconCircle, group: 'shapes' },
+  { id: 'arrow', label: 'Arrow', shortcut: 'A', icon: IconArrowBarRight, group: 'shapes' },
+  { id: 'freedraw', label: 'Free draw', shortcut: 'P', icon: IconPencil, group: 'shapes' },
+  { id: 'text', label: 'Text', shortcut: 'T', icon: IconLetterT, group: 'text' },
+  { id: 'sticky', label: 'Sticky note', shortcut: 'N', icon: IconSticker, group: 'text' },
+  { id: 'undo', label: 'Undo', icon: IconArrowBackUp, group: 'history' },
+  { id: 'redo', label: 'Redo', icon: IconArrowForwardUp, group: 'history' },
+]
+
+const groups: ToolbarItem['group'][] = ['selection', 'shapes', 'text', 'history']
 
 function Toolbar({ tool, onToolChange }: ToolbarProps) {
   return (
     <nav className="toolbar" aria-label="Canvas tools">
-      {toolGroups.map((group) => (
-        <div className="toolbar-group" key={group.label}>
-          <h2 className="toolbar-group-label">{group.label}</h2>
-          <div className="toolbar-items">
-            {group.tools.map((item) => {
+      {groups.map((group) => (
+        <div className="toolbar-group" key={group}>
+          {toolbarItems
+            .filter((item) => item.group === group)
+            .map((item) => {
               const Icon = item.icon
+              const isHistoryAction = item.id === 'undo' || item.id === 'redo'
+              const isActive = !isHistoryAction && tool === item.id
+              const tooltip = item.shortcut ? `${item.label} (${item.shortcut})` : item.label
 
               return (
                 <button
                   key={item.id}
                   type="button"
-                  className={`tool-button${tool === item.id ? ' is-active' : ''}`}
+                  className={`tool-button${isActive ? ' is-active' : ''}`}
                   aria-label={item.label}
-                  aria-pressed={tool === item.id}
-                  title={item.label}
-                  onClick={() => onToolChange(item.id)}
+                  aria-pressed={isActive}
+                  aria-disabled={isHistoryAction}
+                  title={tooltip}
+                  onClick={() => {
+                    if (item.id === 'undo' || item.id === 'redo') return
+                    onToolChange(item.id)
+                  }}
                 >
-                  <Icon className="tool-icon" size={20} stroke={1.8} aria-hidden="true" />
-                  <span className="tool-label">{item.label}</span>
+                  <Icon
+                    className="tool-icon"
+                    size={20}
+                    stroke={isActive ? 2.2 : 1.8}
+                    fill={isActive ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  />
                 </button>
               )
             })}
-          </div>
         </div>
       ))}
-      <div className="toolbar-footer">
-        <span className="toolbar-footer-label">ACTIVE TOOL</span>
-        <span className="toolbar-footer-value">
-          {toolGroups.flatMap((group) => group.tools).find((item) => item.id === tool)?.label ?? tool}
-        </span>
-      </div>
     </nav>
   )
 }
