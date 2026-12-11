@@ -1,6 +1,7 @@
 import { Ellipse, Rect, Arrow, Line } from "react-konva";
 import type { Shape } from "../state/type"
 import TextShapeView from "./TextShapeView";
+import StickyShapeView from "./StickyShapeView";
 
 interface ShapeRendererProps {
     shape: Shape
@@ -174,6 +175,21 @@ function ShapeRenderer ({
                             points: shape.points.map((p, i) => (i % 2 === 0 ? p * scaleX : p * scaleY))
                         })
                     }}
+                />
+            )
+        case 'sticky':
+            return (
+                <StickyShapeView
+                    shape={shape}
+                    isEditing={isEditing}
+                    isSelected={isSelected}
+                    draggable={draggable}
+                    onStartEdit={onStartEdit}
+                    onStopEdit={onStopEdit}
+                    onTextChange={onTextChange}
+                    onMove={onMove}
+                    onSelect={onSelect}
+                    onResize={onResize}
                 />
             )
     }

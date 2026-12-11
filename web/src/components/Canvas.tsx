@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
 import { addShape, deleteShape, updateShape } from "../state/shapes";
-import type { ArrowShape, BoardState, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, ViewState } from "../state/type";
+import type { ArrowShape, BoardState, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 
@@ -150,7 +150,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     function handleTextChange(id: string, text: string) {
         setState((currentState) => {
             const shape = currentState.shapes[id];
-            if (!shape || shape.type !== 'text') return currentState;
+            if (!shape || (shape.type !== 'text' && shape.type !== 'sticky')) return currentState;
 
             return {
                 ...currentState,
@@ -191,6 +191,23 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                 fontSize: 20,
                 fill: "#ffffff"
             }
+            setState((s) => addShape(s, shape))
+            onToolChange('select')
+        }
+
+        if(tool === 'sticky') {
+            const shape: StickyShape = {
+                id: crypto.randomUUID(),
+                type: 'sticky',
+                x: pos.x,
+                y: pos.y,
+                width: 200,
+                height: 30,
+                text: 'Sticky note',
+                fontSize: 20,
+                fill: "#fde68a"
+            }
+
             setState((s) => addShape(s, shape))
             onToolChange('select')
         }

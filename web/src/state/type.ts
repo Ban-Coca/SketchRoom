@@ -26,6 +26,13 @@ export interface EllipseShape extends BoxShape {
     fill: string
 }
 
+export interface StickyShape extends BoxShape {
+    type: 'sticky'
+    text: string
+    fill: string
+    fontSize: number
+}
+
 export interface ArrowShape extends BaseShape {
     type: 'arrow';
     points: number[],
@@ -40,7 +47,7 @@ export interface FreedrawShape extends BaseShape {
     strokeWidth: number
 }
 
-export type Shape = RectShape | TextShape | EllipseShape | ArrowShape | FreedrawShape
+export type Shape = RectShape | TextShape | EllipseShape | ArrowShape | FreedrawShape | StickyShape
 
 export interface BoardState {
   shapes: Record<string, Shape>
@@ -53,4 +60,4 @@ export interface ViewState {
   scale: number
 }
 
-export type Tool = 'select' | 'rect' | 'text' | 'ellipse' | 'arrow' | 'freedraw' 
+export type Tool = 'select' | 'rect' | 'text' | 'ellipse' | 'arrow' | 'freedraw' | 'sticky'

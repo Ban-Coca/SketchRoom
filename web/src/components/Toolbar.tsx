@@ -1,4 +1,4 @@
-import { IconArrowBarRight, IconCircle, IconLetterT, IconPencil, IconPointer2, IconRectangle } from '@tabler/icons-react'
+import { IconArrowBarRight, IconCircle, IconLetterT, IconPencil, IconPointer2, IconRectangle, IconSticker } from '@tabler/icons-react'
 import type { Tool } from '../state/type'
 
 interface ToolbarProps {
@@ -15,7 +15,9 @@ const toolGroups = [
       { id: 'text', label: 'Text', icon: IconLetterT },
       { id: 'ellipse', label: 'Ellipse', icon: IconCircle },
       { id: 'arrow', label: 'Arrow', icon: IconArrowBarRight },
-      { id: 'freedraw', label: 'Draw', icon: IconPencil }
+      { id: 'freedraw', label: 'Draw', icon: IconPencil },
+      { id: 'sticky', label: 'Sticky Note', icon: IconSticker}
+
     ],
   },
 ] satisfies {
