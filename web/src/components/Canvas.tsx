@@ -1,9 +1,9 @@
-import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow } from "react-konva";
+import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow, Line } from "react-konva";
 import { useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
 import { addShape, deleteShape, updateShape } from "../state/shapes";
-import type { ArrowShape, BoardState, EllipseShape, RectShape, TextShape, Tool, ViewState } from "../state/type";
+import type { ArrowShape, BoardState, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, ViewState } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 
@@ -212,10 +212,17 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
             })
         }
 
-        if ((tool === 'arrow' || tool === 'freedraw') && lineDraft) {
+        if ((tool === 'arrow') && lineDraft) {
             setLineDraft({
                 ...lineDraft,
                 points: [0, 0, pos.x - lineDraft.x, pos.y - lineDraft.y],
+            })
+        }
+
+        if ((tool === 'freedraw') && lineDraft) {
+            setLineDraft({
+                ...lineDraft,
+                points: [...lineDraft.points, pos.x - lineDraft.x, pos.y - lineDraft.y],
             })
         }
         
@@ -223,21 +230,43 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
 
     function handleMouseUp() {
         if (!draft) {
-            if (tool !== 'arrow' || !lineDraft) return
+            if (!lineDraft) return
 
-            const [startX, startY, endX, endY] = lineDraft.points
-            const length = Math.hypot(endX - startX, endY - startY)
-            if (length * view.scale >= 5) {
-                const shape: ArrowShape = {
-                    id: crypto.randomUUID(),
-                    type: 'arrow',
-                    x: lineDraft.x,
-                    y: lineDraft.y,
-                    points: lineDraft.points,
-                    stroke: '#60a5fa',
-                    strokeWidth: 3,
+            if (tool === 'arrow') {
+                const [startX, startY, endX, endY] = lineDraft.points
+                const length = Math.hypot(endX - startX, endY - startY)
+                if (length * view.scale >= 5) {
+                    const shape: ArrowShape = {
+                        id: crypto.randomUUID(),
+                        type: 'arrow',
+                        x: lineDraft.x,
+                        y: lineDraft.y,
+                        points: lineDraft.points,
+                        stroke: '#60a5fa',
+                        strokeWidth: 3,
+                    }
+                    setState((s) => addShape(s, shape))
                 }
-                setState((s) => addShape(s, shape))
+            } else if (tool === 'freedraw') {
+                let length = 0
+                for (let i = 2; i < lineDraft.points.length; i += 2) {
+                    length += Math.hypot(
+                        lineDraft.points[i] - lineDraft.points[i - 2],
+                        lineDraft.points[i + 1] - lineDraft.points[i - 1],
+                    )
+                }
+                if (length * view.scale >= 5) {
+                    const shape: FreedrawShape = {
+                        id: crypto.randomUUID(),
+                        type: 'freedraw',
+                        x: lineDraft.x,
+                        y: lineDraft.y,
+                        points: lineDraft.points,
+                        stroke: '#60a5fa',
+                        strokeWidth: 3,
+                    }
+                    setState((s) => addShape(s, shape))
+                }
             }
 
             setLineDraft(null)
@@ -349,15 +378,27 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                 )}
 
                 {lineDraft && (
-                    <Arrow
-                        x={lineDraft.x}
-                        y={lineDraft.y}
-                        points={lineDraft.points}
-                        fill="#60a5fa"
-                        stroke="#60a5fa"
-                        strokeWidth={3}
-                        listening={false}
-                    />
+                    tool === 'arrow' ? (
+                        <Arrow
+                            x={lineDraft.x}
+                            y={lineDraft.y}
+                            points={lineDraft.points}
+                            fill="#60a5fa"
+                            stroke="#60a5fa"
+                            strokeWidth={3}
+                            listening={false}
+                        />
+                    ) : (
+                        <Line
+                            x={lineDraft.x}
+                            y={lineDraft.y}
+                            points={lineDraft.points}
+                            fill="#60a5fa"
+                            stroke="#60a5fa"
+                            strokeWidth={3}
+                            listening={false}
+                        />
+                    )
                 )}
                 
                 {state.order.map((id) => (

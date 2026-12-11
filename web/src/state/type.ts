@@ -34,7 +34,7 @@ export interface ArrowShape extends BaseShape {
 }
 
 export interface FreedrawShape extends BaseShape {
-    type: 'arrow';
+    type: 'freedraw';
     points: number[],
     stroke: string,
     strokeWidth: number
