@@ -1,15 +1,34 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import Canvas from './components/Canvas'
-import { initialState } from './components/Canvas'
 import type { Tool } from './state/type'
 import Toolbar from './components/Toolbar'
 import { useHistory } from './state/hooks/useHistory'
+import type { BoardState } from './state/type'
+import { loadBoard } from './state/storage'
+
+const emptyBoard: BoardState = { shapes: {}, order: [] }
 
 function App() {
+  const [initial, setInitial] = useState<BoardState | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    loadBoard().then((saved) => {
+      if (!cancelled) setInitial(saved ?? emptyBoard)
+    })
+    return () => { cancelled = true}
+  }, [])
+
+  if (!initial) return <div>Loading...</div>
+
+  return <Editor initial={initial} />
+}
+
+function Editor({ initial }: { initial: BoardState }) {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const history = useHistory(initialState)
+  const history = useHistory(initial)
 
   function handleToolChange(nextTool: Tool) {
     setTool(nextTool)
@@ -49,6 +68,7 @@ function App() {
             checkpoint={history.checkpoint}
             undo={history.undo}
             redo={history.redo}
+            initialState={initial}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>

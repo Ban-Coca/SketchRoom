@@ -52,6 +52,7 @@ export type Shape = RectShape | TextShape | EllipseShape | ArrowShape | Freedraw
 export interface BoardState {
   shapes: Record<string, Shape>
   order: string[]
+  view?: ViewState
 }
 
 export interface ViewState {
