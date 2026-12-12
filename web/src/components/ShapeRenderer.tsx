@@ -2,6 +2,7 @@ import { Ellipse, Rect, Arrow, Line } from "react-konva";
 import type { Shape } from "../state/type"
 import TextShapeView from "./TextShapeView";
 import StickyShapeView from "./StickyShapeView";
+import { getPolygonPoints } from "../state/shapes";
 
 interface ShapeRendererProps {
     shape: Shape
@@ -114,6 +115,38 @@ function ShapeRenderer ({
                             y: centerY - height / 2,
                             width,
                             height
+                        })
+                    }}
+                />
+            )
+        case 'triangle':
+        case 'diamond':
+            return (
+                <Line
+                    id={shape.id}
+                    x={shape.x}
+                    y={shape.y}
+                    points={getPolygonPoints(shape.type, shape.width, shape.height)}
+                    closed
+                    fill={shape.fill}
+                    stroke={isSelected ? '#3b82f6' : undefined}
+                    strokeWidth={isSelected ? 2 : undefined}
+                    draggable={draggable}
+                    onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
+                    onMouseDown={() => onSelect(shape.id)}
+                    onTransformEnd={(e) => {
+                        const node = e.target
+                        const scaleX = node.scaleX()
+                        const scaleY = node.scaleY()
+
+                        node.scaleX(1)
+                        node.scaleY(1)
+
+                        onResize(shape.id, {
+                            x: node.x(),
+                            y: node.y(),
+                            width: Math.max(10, node.width() * scaleX),
+                            height: Math.max(10, node.height() * scaleY),
                         })
                     }}
                 />

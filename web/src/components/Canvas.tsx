@@ -2,8 +2,8 @@ import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow, Line } from "re
 import { useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
-import { addShape, deleteShape, updateShape } from "../state/shapes";
-import type { ArrowShape, BoardState, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, ViewState, StickyShape } from "../state/type";
+import { addShape, deleteShape, getPolygonPoints, updateShape } from "../state/shapes";
+import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 import { saveBoard } from "../state/storage";
@@ -234,7 +234,7 @@ export default function Canvas({
             onSelectedIdChange(null)
         }
 
-        if(tool === 'rect' || tool === 'ellipse') {
+        if(tool === 'rect' || tool === 'ellipse' || tool === 'triangle' || tool === 'diamond') {
             setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
             return
         }
@@ -283,7 +283,7 @@ export default function Canvas({
         const pos = e.target.getStage()?.getRelativePointerPosition()
         if (!pos) return
 
-        if (draft && (tool === 'rect' || tool === 'ellipse')) {
+        if (draft && (tool === 'rect' || tool === 'ellipse' || tool === 'triangle' || tool === 'diamond')) {
             setDraft({
                 ...draft,
                 x: Math.min(draft.startX, pos.x),
@@ -357,25 +357,31 @@ export default function Canvas({
 
         const tooSmall = draft.width * view.scale < 5 && draft.height * view.scale < 5
 
-        const shape: RectShape | EllipseShape = tool === 'ellipse'
-            ? {
-                id: crypto.randomUUID(),
-                type: 'ellipse',
-                x: tooSmall ? draft.startX : draft.x,
-                y: tooSmall ? draft.startY : draft.y,
-                width: tooSmall ? 120 : draft.width,
-                height: tooSmall ? 80 : draft.height,
-                fill: '#60a5fa',
-            }
-            : {
-                id: crypto.randomUUID(),
-                type: 'rect',
-                x: tooSmall ? draft.startX : draft.x,
-                y: tooSmall ? draft.startY : draft.y,
-                width: tooSmall ? 120 : draft.width,
-                height: tooSmall ? 80 : draft.height,
-                fill: '#60a5fa',
-            }
+        const geometry = {
+            id: crypto.randomUUID(),
+            x: tooSmall ? draft.startX : draft.x,
+            y: tooSmall ? draft.startY : draft.y,
+            width: tooSmall ? 120 : draft.width,
+            height: tooSmall ? 80 : draft.height,
+            fill: '#60a5fa',
+        }
+        let shape: RectShape | EllipseShape | TriangleShape | DiamondShape
+        switch (tool) {
+            case 'ellipse':
+                shape = { ...geometry, type: 'ellipse' }
+                break
+            case 'triangle':
+                shape = { ...geometry, type: 'triangle' }
+                break
+            case 'diamond':
+                shape = { ...geometry, type: 'diamond' }
+                break
+            case 'rect':
+                shape = { ...geometry, type: 'rect' }
+                break
+            default:
+                return
+        }
 
         commit((s) => addShape(s, shape))
         setDraft(null)
@@ -445,6 +451,16 @@ export default function Canvas({
                             y={draft.y + draft.height / 2}
                             radiusX={draft.width / 2}
                             radiusY={draft.height / 2}
+                            fill="#60a5fa"
+                            opacity={0.5}
+                            listening={false}
+                        />
+                    ) : tool === 'triangle' || tool === 'diamond' ? (
+                        <Line
+                            x={draft.x}
+                            y={draft.y}
+                            points={getPolygonPoints(tool, draft.width, draft.height)}
+                            closed
                             fill="#60a5fa"
                             opacity={0.5}
                             listening={false}

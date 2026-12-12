@@ -3,11 +3,13 @@ import {
   IconArrowBarRight,
   IconArrowForwardUp,
   IconCircle,
+  IconDiamond,
   IconLetterT,
   IconPencil,
   IconPointer2,
   IconRectangle,
   IconSticker,
+  IconTriangle,
 } from '@tabler/icons-react'
 import type { Tool } from '../state/type'
 
@@ -32,6 +34,8 @@ const toolbarItems: ToolbarItem[] = [
   { id: 'select', label: 'Select', shortcut: 'V', icon: IconPointer2, group: 'selection' },
   { id: 'rect', label: 'Rectangle', shortcut: 'R', icon: IconRectangle, group: 'shapes' },
   { id: 'ellipse', label: 'Ellipse', shortcut: 'O', icon: IconCircle, group: 'shapes' },
+  { id: 'triangle', label: 'Triangle', icon: IconTriangle, group: 'shapes' },
+  { id: 'diamond', label: 'Diamond', icon: IconDiamond, group: 'shapes' },
   { id: 'arrow', label: 'Arrow', shortcut: 'A', icon: IconArrowBarRight, group: 'shapes' },
   { id: 'freedraw', label: 'Free draw', shortcut: 'P', icon: IconPencil, group: 'shapes' },
   { id: 'text', label: 'Text', shortcut: 'T', icon: IconLetterT, group: 'text' },

@@ -5,6 +5,7 @@ import ShapeRenderer from '../src/components/ShapeRenderer'
 const rectMock = vi.hoisted(() => vi.fn(() => null))
 const ellipseMock = vi.hoisted(() => vi.fn(() => null))
 const arrowMock = vi.hoisted(() => vi.fn(() => null))
+const lineMock = vi.hoisted(() => vi.fn(() => null))
 const textShapeViewMock = vi.hoisted(() => vi.fn(() => null))
 const stickyShapeViewMock = vi.hoisted(() => vi.fn(() => null))
 
@@ -12,6 +13,7 @@ vi.mock('react-konva', () => ({
   Rect: rectMock,
   Ellipse: ellipseMock,
   Arrow: arrowMock,
+  Line: lineMock,
 }))
 
 vi.mock('../src/components/TextShapeView', () => ({
@@ -239,5 +241,54 @@ describe('ShapeRenderer', () => {
 
     element?.props.onMouseDown()
     expect(props.onSelect).toHaveBeenCalledWith('arrow-1')
+  })
+
+  it.each([
+    ['triangle', [50, 0, 100, 60, 0, 60]],
+    ['diamond', [50, 0, 100, 30, 50, 60, 0, 30]],
+  ] as const)('renders and resizes a %s', (type, points) => {
+    const props = { ...createProps(), isSelected: true }
+    const shape = {
+      id: `${type}-1`,
+      type,
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 60,
+      fill: '#60a5fa',
+    } as const
+
+    const element = ShapeRenderer({ ...props, shape })
+
+    expect(element?.type).toBe(lineMock)
+    expect(element?.props).toMatchObject({
+      x: 10,
+      y: 20,
+      points,
+      closed: true,
+      fill: '#60a5fa',
+      stroke: '#3b82f6',
+      draggable: true,
+    })
+
+    const target = {
+      x: () => 15,
+      y: () => 25,
+      width: () => 100,
+      height: () => 60,
+      scaleX: vi.fn(() => 1.5),
+      scaleY: vi.fn(() => 2),
+    }
+
+    element?.props.onTransformEnd({ target })
+
+    expect(target.scaleX).toHaveBeenLastCalledWith(1)
+    expect(target.scaleY).toHaveBeenLastCalledWith(1)
+    expect(props.onResize).toHaveBeenCalledWith(`${type}-1`, {
+      x: 15,
+      y: 25,
+      width: 150,
+      height: 120,
+    })
   })
 })

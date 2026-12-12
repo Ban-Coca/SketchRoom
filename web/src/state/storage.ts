@@ -2,7 +2,7 @@ import { get, set } from 'idb-keyval'
 import type { BoardState } from './type'
 
 const KEY = 'sketchroom-key123'
-const SHAPE_TYPES = ['rect', 'ellipse', 'arrow', 'freedraw', 'text', 'sticky']
+const SHAPE_TYPES = ['rect', 'ellipse', 'triangle', 'diamond', 'arrow', 'freedraw', 'text', 'sticky']
 
 export async function loadBoard(): Promise<BoardState | null> {
     try {
