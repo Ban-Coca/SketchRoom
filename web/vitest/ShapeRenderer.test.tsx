@@ -6,6 +6,7 @@ const rectMock = vi.hoisted(() => vi.fn(() => null))
 const ellipseMock = vi.hoisted(() => vi.fn(() => null))
 const arrowMock = vi.hoisted(() => vi.fn(() => null))
 const textShapeViewMock = vi.hoisted(() => vi.fn(() => null))
+const stickyShapeViewMock = vi.hoisted(() => vi.fn(() => null))
 
 vi.mock('react-konva', () => ({
   Rect: rectMock,
@@ -17,6 +18,10 @@ vi.mock('../src/components/TextShapeView', () => ({
   default: textShapeViewMock,
 }))
 
+vi.mock('../src/components/StickyShapeView', () => ({
+  default: stickyShapeViewMock,
+}))
+
 const createProps = () => ({
   draggable: true,
   isEditing: false,
@@ -26,6 +31,8 @@ const createProps = () => ({
   onTextChange: vi.fn(),
   onSelect: vi.fn(),
   onResize: vi.fn(),
+  onResizeStart: vi.fn(),
+  onLiveResize: vi.fn(),
   isSelected: false,
 })
 
@@ -183,6 +190,27 @@ describe('ShapeRenderer', () => {
       onSelect: props.onSelect,
       onResize: props.onResize,
     })
+  })
+
+  it('passes checkpoint and live resize handlers to sticky notes', () => {
+    const props = createProps()
+    const shape = {
+      id: 'sticky-1',
+      type: 'sticky' as const,
+      x: 30,
+      y: 40,
+      width: 200,
+      height: 100,
+      text: 'Note',
+      fontSize: 16,
+      fill: '#fde68a',
+    }
+
+    const element = ShapeRenderer({ ...props, shape })
+
+    expect(element?.type).toBe(stickyShapeViewMock)
+    expect(element?.props.onResizeStart).toBe(props.onResizeStart)
+    expect(element?.props.onLiveResize).toBe(props.onLiveResize)
   })
 
   it('renders arrows with a visible shaft and reports selection', () => {

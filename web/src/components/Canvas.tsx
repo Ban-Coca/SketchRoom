@@ -6,6 +6,7 @@ import { addShape, deleteShape, updateShape } from "../state/shapes";
 import type { ArrowShape, BoardState, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
+import { useHistory } from "../state/hooks/useHistory";
 
 const initialState: BoardState = {
     shapes: {
@@ -41,9 +42,9 @@ interface Draft {
 export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdChange }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const surfaceRef = useRef<HTMLDivElement | null>(null)
+    const { state, commit, live, checkpoint} = useHistory(initialState)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [lineDraft, setLineDraft] = useState<{ x: number, y: number, points: number[] } | null>(null)
-    const [state, setState] = useState(initialState)
     const [editingId, setEditingId] = useState<string | null>(null)
     const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: 0, height: 0 })
@@ -85,14 +86,14 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
             if (tag === 'INPUT' || tag === 'TEXTAREA') return
 
             e.preventDefault()
-            setState((s) => deleteShape(s, selectedId))
+            commit((s) => deleteShape(s, selectedId))
             onSelectedIdChange(null)
         }
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
 
-    }, [selectedId, editingId, onSelectedIdChange])
+    }, [selectedId, editingId, onSelectedIdChange, commit])
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();
@@ -133,7 +134,10 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     }
 
     const handleShapeMove = function(id: string, x: number, y: number) {
-        setState(function(currentState) {
+        const shape = state.shapes[id]
+        if (!shape || (shape.x === x && shape.y === y)) return
+
+        commit(function(currentState) {
             const shape = currentState.shapes[id];
             if (!shape) return currentState;
 
@@ -148,7 +152,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     };
 
     function handleTextChange(id: string, text: string) {
-        setState((currentState) => {
+        commit((currentState) => {
             const shape = currentState.shapes[id];
             if (!shape || (shape.type !== 'text' && shape.type !== 'sticky')) return currentState;
 
@@ -191,7 +195,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                 fontSize: 20,
                 fill: "#ffffff"
             }
-            setState((s) => addShape(s, shape))
+            commit((s) => addShape(s, shape))
             onToolChange('select')
         }
 
@@ -208,7 +212,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                 fill: "#fde68a"
             }
 
-            setState((s) => addShape(s, shape))
+            commit((s) => addShape(s, shape))
             onToolChange('select')
         }
         
@@ -262,7 +266,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                         stroke: '#60a5fa',
                         strokeWidth: 3,
                     }
-                    setState((s) => addShape(s, shape))
+                    commit((s) => addShape(s, shape))
                 }
             } else if (tool === 'freedraw') {
                 let length = 0
@@ -282,7 +286,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                         stroke: '#60a5fa',
                         strokeWidth: 3,
                     }
-                    setState((s) => addShape(s, shape))
+                    commit((s) => addShape(s, shape))
                 }
             }
 
@@ -313,7 +317,7 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                 fill: '#60a5fa',
             }
 
-        setState((s) => addShape(s, shape))
+        commit((s) => addShape(s, shape))
         setDraft(null)
         onToolChange('select')
     }
@@ -324,7 +328,11 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     }
 
     function handleResize(id: string, changes: Partial<ShapeType>) {
-        setState((s) => updateShape(s, id, changes))
+        commit((s) => updateShape(s, id, changes))
+    }
+
+    function handleLiveResize(id: string, changes: Partial<ShapeType>) {
+        live((s) => updateShape(s, id, changes))
     }
 
     return (
@@ -431,6 +439,8 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
                         onSelect={handleSelect}
                         isSelected={selectedId === id}
                         onResize={handleResize}
+                        onResizeStart={checkpoint}
+                        onLiveResize={handleLiveResize}
                     />
                 ))}
 

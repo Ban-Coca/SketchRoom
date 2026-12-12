@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Rect, Text, Group } from 'react-konva'
 import type Konva from 'konva'
 import type { StickyShape } from '../state/type'
-import TextEditor from './TextEditor'
 import type { Shape } from '../state/type'
+import TextEditor from './TextEditor'
 
 interface StickyShapeViewProps {
     shape: StickyShape
@@ -15,7 +15,8 @@ interface StickyShapeViewProps {
     onTextChange: (id: string, text: string) => void
     onMove: (id: string, x: number, y: number) => void
     onSelect: (id: string) => void
-    onResize: (id: string, changes: Partial<Shape>) => void
+    onResizeStart: () => void
+    onLiveResize: (id: string, changes: Partial<Shape>) => void
 }
 
 const PADDING = 12
@@ -30,7 +31,8 @@ function StickyShapeView({
   onTextChange,
   onMove,
   onSelect,
-  onResize
+  onResizeStart,
+  onLiveResize,
 }: StickyShapeViewProps) {
   const [node, setNode] = useState<Konva.Text | null>(null)
 
@@ -56,7 +58,8 @@ function StickyShapeView({
                 onMouseDown={() => onSelect(shape.id)}
                 onDblClick={() => onStartEdit(shape.id)}
                 onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
-                onTransformEnd={(e) => {
+                onTransformStart={onResizeStart}
+                onTransform={(e) => {
                     const node = e.target
                     const scaleX = node.scaleX()
                     const scaleY = node.scaleY()
@@ -64,7 +67,7 @@ function StickyShapeView({
                     node.scaleX(1)
                     node.scaleY(1)
 
-                    onResize(shape.id, {
+                    onLiveResize(shape.id, {
                         x: node.x(),
                         y: node.y(),
                         width: Math.max(60, shape.width * scaleX),
