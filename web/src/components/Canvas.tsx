@@ -7,6 +7,7 @@ import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape,
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 import { saveBoard } from "../state/storage";
+import { getToolForShortcut } from "../state/toolShortcuts";
 
 const allAnchors = [
   'top-left', 'top-center', 'top-right',
@@ -138,6 +139,24 @@ export default function Canvas({
         window.addEventListener('keydown', handleKeyDown)
         return () =>  window.removeEventListener('keydown', handleKeyDown)
     }, [undo, redo, editingId, draft, lineDraft])
+
+    useEffect(() => {
+        function handleKeyDown(e: KeyboardEvent) {
+            if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || editingId || draft || lineDraft) return
+
+            const target = e.target as HTMLElement
+            if (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+
+            const nextTool = getToolForShortcut(e.key)
+            if (!nextTool) return
+
+            e.preventDefault()
+            onToolChange(nextTool)
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [onToolChange, editingId, draft, lineDraft])
 
     useEffect(() => {
         if (state === initialState && view === initialState.view) return

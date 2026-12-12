@@ -12,6 +12,7 @@ import {
   IconTriangle,
 } from '@tabler/icons-react'
 import type { Tool } from '../state/type'
+import { getShortcutForTool } from '../state/toolShortcuts'
 
 interface ToolbarProps {
   tool: Tool
@@ -31,15 +32,15 @@ type ToolbarItem = {
 }
 
 const toolbarItems: ToolbarItem[] = [
-  { id: 'select', label: 'Select', shortcut: 'V', icon: IconPointer2, group: 'selection' },
-  { id: 'rect', label: 'Rectangle', shortcut: 'R', icon: IconRectangle, group: 'shapes' },
-  { id: 'ellipse', label: 'Ellipse', shortcut: 'O', icon: IconCircle, group: 'shapes' },
+  { id: 'select', label: 'Select', icon: IconPointer2, group: 'selection' },
+  { id: 'rect', label: 'Rectangle', icon: IconRectangle, group: 'shapes' },
+  { id: 'ellipse', label: 'Ellipse', icon: IconCircle, group: 'shapes' },
   { id: 'triangle', label: 'Triangle', icon: IconTriangle, group: 'shapes' },
   { id: 'diamond', label: 'Diamond', icon: IconDiamond, group: 'shapes' },
-  { id: 'arrow', label: 'Arrow', shortcut: 'A', icon: IconArrowBarRight, group: 'shapes' },
-  { id: 'freedraw', label: 'Free draw', shortcut: 'P', icon: IconPencil, group: 'shapes' },
-  { id: 'text', label: 'Text', shortcut: 'T', icon: IconLetterT, group: 'text' },
-  { id: 'sticky', label: 'Sticky note', shortcut: 'N', icon: IconSticker, group: 'text' },
+  { id: 'arrow', label: 'Arrow', icon: IconArrowBarRight, group: 'shapes' },
+  { id: 'freedraw', label: 'Free draw', icon: IconPencil, group: 'shapes' },
+  { id: 'text', label: 'Text', icon: IconLetterT, group: 'text' },
+  { id: 'sticky', label: 'Sticky note', icon: IconSticker, group: 'text' },
   { id: 'undo', label: 'Undo', icon: IconArrowBackUp, group: 'history' },
   { id: 'redo', label: 'Redo', icon: IconArrowForwardUp, group: 'history' },
 ]
@@ -58,7 +59,8 @@ function Toolbar({ tool, onToolChange, onUndo, onRedo, canUndo, canRedo }: Toolb
               const isHistoryAction = item.id === 'undo' || item.id === 'redo'
               const isActive = !isHistoryAction && tool === item.id
               const isDisabled = item.id === 'undo' ? !canUndo : item.id === 'redo' ? !canRedo : false
-              const tooltip = item.shortcut ? `${item.label} (${item.shortcut})` : item.label
+              const shortcut = item.id === 'undo' || item.id === 'redo' ? undefined : getShortcutForTool(item.id)
+              const tooltip = shortcut ? `${item.label} (${shortcut.toUpperCase()})` : item.label
 
               return (
                 <button
