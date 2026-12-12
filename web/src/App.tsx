@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import './App.css'
 import Canvas from './components/Canvas'
+import { initialState } from './components/Canvas'
 import type { Tool } from './state/type'
 import Toolbar from './components/Toolbar'
+import { useHistory } from './state/hooks/useHistory'
 
 function App() {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const history = useHistory(initialState)
 
   function handleToolChange(nextTool: Tool) {
     setTool(nextTool)
@@ -26,13 +29,26 @@ function App() {
         <span className="workspace-label">Design workspace</span>
       </header>
       <main className="editor-main">
-        <Toolbar tool={tool} onToolChange={handleToolChange} />
+        <Toolbar
+          tool={tool}
+          onToolChange={handleToolChange}
+          onUndo={history.undo}
+          onRedo={history.redo}
+          canUndo={history.canUndo}
+          canRedo={history.canRedo}
+        />
         <section className="canvas-panel" aria-label="Drawing canvas">
           <Canvas
             tool={tool}
             onToolChange={handleToolChange}
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}
+            state={history.state}
+            commit={history.commit}
+            live={history.live}
+            checkpoint={history.checkpoint}
+            undo={history.undo}
+            redo={history.redo}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>

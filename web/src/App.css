@@ -181,6 +181,11 @@
   cursor: not-allowed;
 }
 
+.tool-button[aria-disabled='true']:hover {
+  color: #686c7b;
+  background: transparent;
+}
+
 .tool-icon {
   flex: none;
 }

@@ -14,6 +14,10 @@ import type { Tool } from '../state/type'
 interface ToolbarProps {
   tool: Tool
   onToolChange: (tool: Tool) => void
+  onUndo: () => void
+  onRedo: () => void
+  canUndo: boolean
+  canRedo: boolean
 }
 
 type ToolbarItem = {
@@ -38,7 +42,7 @@ const toolbarItems: ToolbarItem[] = [
 
 const groups: ToolbarItem['group'][] = ['selection', 'shapes', 'text', 'history']
 
-function Toolbar({ tool, onToolChange }: ToolbarProps) {
+function Toolbar({ tool, onToolChange, onUndo, onRedo, canUndo, canRedo }: ToolbarProps) {
   return (
     <nav className="toolbar" aria-label="Canvas tools">
       {groups.map((group) => (
@@ -49,6 +53,7 @@ function Toolbar({ tool, onToolChange }: ToolbarProps) {
               const Icon = item.icon
               const isHistoryAction = item.id === 'undo' || item.id === 'redo'
               const isActive = !isHistoryAction && tool === item.id
+              const isDisabled = item.id === 'undo' ? !canUndo : item.id === 'redo' ? !canRedo : false
               const tooltip = item.shortcut ? `${item.label} (${item.shortcut})` : item.label
 
               return (
@@ -58,10 +63,18 @@ function Toolbar({ tool, onToolChange }: ToolbarProps) {
                   className={`tool-button${isActive ? ' is-active' : ''}`}
                   aria-label={item.label}
                   aria-pressed={isActive}
-                  aria-disabled={isHistoryAction}
+                  aria-disabled={isDisabled}
+                  disabled={isDisabled}
                   title={tooltip}
                   onClick={() => {
-                    if (item.id === 'undo' || item.id === 'redo') return
+                    if (item.id === 'undo') {
+                      onUndo()
+                      return
+                    }
+                    if (item.id === 'redo') {
+                      onRedo()
+                      return
+                    }
                     onToolChange(item.id)
                   }}
                 >

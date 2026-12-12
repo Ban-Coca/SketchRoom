@@ -6,9 +6,8 @@ import { addShape, deleteShape, updateShape } from "../state/shapes";
 import type { ArrowShape, BoardState, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
-import { useHistory } from "../state/hooks/useHistory";
 
-const initialState: BoardState = {
+export const initialState: BoardState = {
     shapes: {
         r1: { id: 'r1', type: 'rect', x: 100, y: 100, width: 160, height: 100, fill: '#f87171' },
         t1: { id: 't1', type: 'text', x: 120, y: 240, width: 200, height: 30, text: 'Hello Sketchroom', fontSize: 24, fill: '#ffffff' },
@@ -28,6 +27,12 @@ interface CanvasProps {
     onToolChange: (tool: Tool) => void 
     selectedId: string | null
     onSelectedIdChange: (id: string | null) => void
+    state: BoardState
+    commit: (fn: (state: BoardState) => BoardState) => void
+    live: (fn: (state: BoardState) => BoardState) => void
+    checkpoint: () => void
+    undo: () => void
+    redo: () => void
 }
 
 interface Draft {
@@ -39,10 +44,20 @@ interface Draft {
   height: number
 }
 
-export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdChange }: CanvasProps){
+export default function Canvas({
+    tool,
+    onToolChange,
+    selectedId,
+    onSelectedIdChange,
+    state,
+    commit,
+    live,
+    checkpoint,
+    undo,
+    redo,
+}: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const surfaceRef = useRef<HTMLDivElement | null>(null)
-    const { state, commit, live, checkpoint} = useHistory(initialState)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [lineDraft, setLineDraft] = useState<{ x: number, y: number, points: number[] } | null>(null)
     const [editingId, setEditingId] = useState<string | null>(null)
@@ -78,6 +93,11 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
     }, [selectedId, editingId, state])
 
     useEffect(() => {
+        if (selectedId && !state.shapes[selectedId]) onSelectedIdChange(null)
+        if (editingId && !state.shapes[editingId]) onSelectedIdChange(null)
+    }, [state, selectedId, editingId, onSelectedIdChange])
+
+    useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
             if (e.key !== 'Delete' && e.key !== 'Backspace') return
             if(!selectedId || editingId) return
@@ -94,6 +114,25 @@ export default function Canvas({ tool, onToolChange, selectedId, onSelectedIdCha
         return () => window.removeEventListener('keydown', handleKeyDown)
 
     }, [selectedId, editingId, onSelectedIdChange, commit])
+
+    useEffect(() => {
+        function handleKeyDown(e: KeyboardEvent) {
+            const mod = e.ctrlKey || e.metaKey
+
+            if(!mod) return
+
+            const tag = (e.target as HTMLElement).tagName
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return
+            if(editingId || draft || lineDraft) return
+
+            const key = e.key.toLowerCase()
+            if(key === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+            else if ((key === 'z' && e.shiftKey) || key === 'y') { e.preventDefault(); redo()}
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () =>  window.removeEventListener('keydown', handleKeyDown)
+    }, [undo, redo, editingId, draft, lineDraft])
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();
