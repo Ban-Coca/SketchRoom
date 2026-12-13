@@ -32,4 +32,27 @@ function deleteShape(state: BoardState, id: string): BoardState {
     }
 }
 
-export { addShape, updateShape, deleteShape}
+function duplicateShape(state: BoardState, id: string, offset = 20): { state: BoardState, id: string | null } {
+    const shape = state.shapes[id]
+    if (!shape) return { state, id: null }
+
+    const newId = crypto.randomUUID()
+    const copy: Shape = {
+        ...shape,
+        id: newId,
+        x: shape.x + offset,
+        y: shape.y + offset,
+        ...('points' in shape ? { points: [...shape.points] } : {}),
+    }
+
+    return {
+        state: {
+            ...state,
+            shapes: { ...state.shapes, [newId]: copy },
+            order: [...state.order, newId],
+        },
+        id: newId,
+    }
+}
+
+export { addShape, updateShape, deleteShape, duplicateShape }

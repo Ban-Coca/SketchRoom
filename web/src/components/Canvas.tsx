@@ -2,7 +2,7 @@ import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow, Line } from "re
 import { useCallback, useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
-import { addShape, deleteShape, getPolygonPoints, updateShape } from "../state/shapes";
+import { addShape, deleteShape, duplicateShape, getPolygonPoints, updateShape } from "../state/shapes";
 import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
@@ -63,6 +63,7 @@ export default function Canvas({
     const [view, setView] = useState<ViewState>(initialState.view ?? { x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: 0, height: 0 })
     const trRef = useRef<Konva.Transformer>(null)
+    const clipboardRef = useRef<{ shape: ShapeType, pasteCount: number } | null>(null)
     const scaleBy = 1.05
     const selectedShape = selectedId ? state.shapes[selectedId] : undefined
 
@@ -159,13 +160,44 @@ export default function Canvas({
             if(editingId || draft || lineDraft) return
 
             const key = e.key.toLowerCase()
-            if(key === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+            if (key === 'd') {
+                e.preventDefault()
+                if (!selectedId) return
+
+                const result = duplicateShape(state, selectedId)
+                if (!result.id) return
+
+                commit(() => result.state)
+                onSelectedIdChange(result.id)
+            } else if (key === 'c' && selectedId && state.shapes[selectedId]) {
+                e.preventDefault()
+                const shape = state.shapes[selectedId]
+                clipboardRef.current = {
+                    shape: { ...shape, ...('points' in shape ? { points: [...shape.points] } : {}) },
+                    pasteCount: 0,
+                }
+            } else if (key === 'v' && clipboardRef.current) {
+                e.preventDefault()
+                const clipboard = clipboardRef.current
+                const pasteCount = clipboard.pasteCount + 1
+                const shape = clipboard.shape
+                const pastedShape: ShapeType = {
+                    ...shape,
+                    id: crypto.randomUUID(),
+                    x: shape.x + 20 * pasteCount,
+                    y: shape.y + 20 * pasteCount,
+                    ...('points' in shape ? { points: [...shape.points] } : {}),
+                }
+                clipboardRef.current = { ...clipboard, pasteCount }
+                commit((currentState) => addShape(currentState, pastedShape))
+                onSelectedIdChange(pastedShape.id)
+            } else if(key === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
             else if ((key === 'z' && e.shiftKey) || key === 'y') { e.preventDefault(); redo()}
         }
 
         window.addEventListener('keydown', handleKeyDown)
         return () =>  window.removeEventListener('keydown', handleKeyDown)
-    }, [undo, redo, editingId, draft, lineDraft])
+    }, [selectedId, state, commit, onSelectedIdChange, undo, redo, editingId, draft, lineDraft])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
