@@ -8,6 +8,7 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 import { saveBoard } from "../state/storage";
 import { getToolForShortcut } from "../state/toolShortcuts";
+import ZoomControls from "./ZoomControls";
 
 const allAnchors = [
   'top-left', 'top-center', 'top-right',
@@ -225,6 +226,21 @@ export default function Canvas({
             scale: newScale,
             x: pointer.x - mousePointTo.x * newScale,
             y: pointer.y - mousePointTo.y * newScale,
+        })
+    }
+
+    const zoomTo = function(scale: number) {
+        const center = { x: size.width / 2, y: size.height / 2 }
+        const mousePointTo = {
+            x: (center.x - view.x) / view.scale,
+            y: (center.y - view.y) / view.scale,
+        }
+        const newScale = Math.max(0.1, Math.min(10, scale))
+
+        setView({
+            scale: newScale,
+            x: center.x - mousePointTo.x * newScale,
+            y: center.y - mousePointTo.y * newScale,
         })
     }
 
@@ -593,6 +609,12 @@ export default function Canvas({
                 />
                 </Layer>
             </Stage>
+            <ZoomControls
+                zoom={view.scale}
+                onZoomOut={() => zoomTo(view.scale / scaleBy)}
+                onZoomIn={() => zoomTo(view.scale * scaleBy)}
+                onReset={() => zoomTo(1)}
+            />
         </div>
     )
 }
