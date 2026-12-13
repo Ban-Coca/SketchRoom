@@ -1,5 +1,5 @@
 import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow, Line } from "react-konva";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
 import { addShape, deleteShape, getPolygonPoints, updateShape } from "../state/shapes";
@@ -64,6 +64,32 @@ export default function Canvas({
     const trRef = useRef<Konva.Transformer>(null)
     const scaleBy = 1.05
     const selectedShape = selectedId ? state.shapes[selectedId] : undefined
+
+    const updateCursor = useCallback((target?: Konva.Node) => {
+        const stage = stageRef.current
+        if (!stage) return
+
+        let cursor = 'default'
+        if (stage.isDragging()) {
+            cursor = 'grabbing'
+        } else if (tool === 'select') {
+            if (target && target !== stage && target.draggable()) cursor = 'move'
+        } else if (tool === 'text') {
+            cursor = 'text'
+        } else {
+            cursor = 'crosshair'
+        }
+
+        stage.container().style.cursor = cursor
+    }, [tool])
+
+    useEffect(() => {
+        const stage = stageRef.current
+        if (!stage) return
+
+        const pointer = stage.getPointerPosition()
+        updateCursor(pointer ? stage.getIntersection(pointer) ?? stage : stage)
+    }, [tool, updateCursor])
 
     useEffect(() => {
         stateRef.current = state
@@ -205,11 +231,21 @@ export default function Canvas({
     const handleViewDragMove = function(e: Konva.KonvaEventObject<DragEvent>) {
         if (e.target !== stageRef.current) return
 
+        updateCursor(e.target)
         setView((currentView) => ({
             ...currentView,
             x: e.target.x(),
             y: e.target.y(),
         }))
+    }
+
+    const handleViewDragEnd = function(e: Konva.KonvaEventObject<DragEvent>) {
+        handleViewDragMove(e)
+        const stage = stageRef.current
+        if (!stage) return
+
+        const pointer = stage.getPointerPosition()
+        updateCursor(pointer ? stage.getIntersection(pointer) ?? stage : stage)
     }
 
     const handleShapeMove = function(id: string, x: number, y: number) {
@@ -298,6 +334,7 @@ export default function Canvas({
     }
 
     function handleMouseMove(e: KonvaEventObject<MouseEvent>) {
+        updateCursor(e.target)
         if (!draft && !lineDraft) return
         const pos = e.target.getStage()?.getRelativePointerPosition()
         if (!pos) return
@@ -432,8 +469,14 @@ export default function Canvas({
                 scaleY={view.scale}
                 draggable={tool == 'select'}
                 onWheel={handleWheel}
+                onMouseEnter={(e) => updateCursor(e.target)}
+                onMouseLeave={() => {
+                    const stage = stageRef.current
+                    if (stage && !stage.isDragging()) stage.container().style.cursor = 'default'
+                }}
+                onDragStart={() => updateCursor(stageRef.current ?? undefined)}
                 onDragMove={handleViewDragMove}
-                onDragEnd={handleViewDragMove}
+                onDragEnd={handleViewDragEnd}
                 onMouseDown={handleMouseDown}
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}>
