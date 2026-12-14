@@ -1,0 +1,78 @@
+import * as Y from 'yjs'
+import type { BoardState, Shape } from '../type'
+
+const SHAPE_TYPES = ['rect', 'ellipse', 'arrow', 'freedraw', 'sticky', 'text', 'diamond', 'triangle']
+export const LOCAL = 'local'
+
+export interface BoardDoc {
+    doc: Y.Doc
+    shapes: Y.Map<Y.Map<unknown>>
+    order: Y.Array<string>
+}
+
+export function createBoardDoc(doc: Y.Doc = new Y.Doc()): BoardDoc {
+    return {
+        doc,
+        shapes: doc.getMap<Y.Map<unknown>>('shapes'),
+        order: doc.getArray<string>('order')
+    }
+}
+
+export function addShape(b: BoardDoc, shape: Shape): void {
+    b.doc.transact(() => {
+        const ymap = new Y.Map<unknown>()
+        for(const [key, value] of Object.entries(shape)){
+            if(value !== undefined) ymap.set(key, value)
+        }
+        b.shapes.set(shape.id, ymap)
+        b.order.push([shape.id])
+    }, LOCAL)
+}
+
+export function updateShape(b: BoardDoc, id: string, changes: Partial<Shape>): void {
+    const ymap = b.shapes.get(id)
+    if (!ymap) return
+
+    b.doc.transact(() => {
+        for( const [key, value] of Object.entries(changes)){
+            if (key === 'id' || key === 'type' || value === undefined) continue
+            if (ymap.get(key) !== value) ymap.set(key, value)
+        }
+    }, LOCAL)
+}
+
+export function deleteShape(b: BoardDoc, id: string): void {
+    b.doc.transact(() => {
+        b.shapes.delete(id)
+
+        const ids = b.order.toArray()
+        for(let i=ids.length-1; i>=0; i--){
+            if(ids[i] === id) b.order.delete(i, 1)
+        }
+    }, LOCAL)
+}
+
+export function toBoardState(b: BoardDoc): BoardState {
+    const shapes: Record<string, Shape> = {}
+    b.shapes.forEach((ymap, id) => {
+        const json = ymap.toJSON() as Partial<Shape>
+        if(typeof json.id === 'string' && SHAPE_TYPES.includes(json.type as string)) {
+            shapes[id] = json as Shape
+        }
+    })
+
+    const seen = new Set<string>()
+    const order: string[] = []
+    for(const id of b.order.toArray()) {
+        if(shapes[id] && !seen.has(id)) {
+            seen.add(id)
+            order.push(id)
+        }
+    }
+
+
+    const stranded = Object.keys(shapes).filter((id) => !seen.has(id)).sort()
+    order.push(...stranded)
+
+    return { shapes, order}
+}
