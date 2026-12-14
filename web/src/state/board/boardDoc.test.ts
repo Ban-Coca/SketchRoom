@@ -1,0 +1,148 @@
+import { describe, it, expect } from 'vitest'
+import * as Y from 'yjs'
+import { createBoardDoc, addShape, updateShape, deleteShape, toBoardState, LOCAL } from './boardDoc'
+import type { Shape } from '../type'
+
+function sync(a: Y.Doc, b: Y.Doc) {
+  Y.applyUpdate(b, Y.encodeStateAsUpdate(a, Y.encodeStateVector(b)))
+  Y.applyUpdate(a, Y.encodeStateAsUpdate(b, Y.encodeStateVector(a)))
+}
+
+const rect = { id: 'r1', type: 'rect', x: 0, y: 0, width: 100, height: 50, fill: 'red' } as const
+
+function twoBoards() {
+  const a = createBoardDoc()
+  const b = createBoardDoc()
+  return { a, b, sync: () => sync(a.doc, b.doc) }
+}
+
+describe('boardDoc', () => {
+  it('syncs every shape field, including free-draw points', () => {
+    const { a, b, sync } = twoBoards()
+    const shape: Shape = {
+      id: 'free1',
+      type: 'freedraw',
+      x: 12,
+      y: 24,
+      points: [12, 24, 18, 30, 42, 51],
+      stroke: '#123456',
+      strokeWidth: 3,
+    }
+
+    addShape(a, shape)
+    sync()
+
+    expect(toBoardState(b).shapes.free1).toEqual(shape)
+  })
+
+  it('updates only supplied fields, ignores id and type, and ignores unknown ids', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+
+    updateShape(a, 'r1', { x: 25, fill: 'blue', id: 'changed', type: 'ellipse' })
+    updateShape(a, 'missing', { x: 99 })
+
+    expect(toBoardState(a).shapes.r1).toEqual({ ...rect, x: 25, fill: 'blue' })
+    expect(toBoardState(a).shapes.missing).toBeUndefined()
+  })
+
+  it('preserves concurrent edits to different fields', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    updateShape(a, 'r1', { x: 40 })
+    updateShape(b, 'r1', { fill: 'green' })
+    sync()
+
+    const expected = { ...rect, x: 40, fill: 'green' }
+    expect(toBoardState(a).shapes.r1).toEqual(expected)
+    expect(toBoardState(b).shapes.r1).toEqual(expected)
+  })
+
+  it('converges when both boards concurrently edit the same field', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    updateShape(a, 'r1', { x: 40 })
+    updateShape(b, 'r1', { x: 80 })
+    sync()
+
+    expect(toBoardState(a).shapes.r1.x).toBe(toBoardState(b).shapes.r1.x)
+  })
+
+  it('lets a delete beat a concurrent edit', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    deleteShape(a, 'r1')
+    updateShape(b, 'r1', { x: 40 })
+    sync()
+
+    expect(toBoardState(a).shapes.r1).toBeUndefined()
+    expect(toBoardState(b).shapes.r1).toBeUndefined()
+  })
+
+  it('removes every occurrence of a deleted id from order', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    a.order.push(['r1'])
+
+    deleteShape(a, 'r1')
+
+    expect(a.order.toArray()).not.toContain('r1')
+  })
+
+  it('cleans duplicate and ghost ids from order and appends unordered shapes', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    a.order.delete(0, a.order.length)
+    a.order.push(['r1', 'r1', 'ghost'])
+
+    expect(toBoardState(a).order).toEqual(['r1', 'r2'])
+    expect(new Set(toBoardState(a).order).size).toBe(toBoardState(a).order.length)
+    expect(toBoardState(a).order).not.toContain('ghost')
+  })
+
+  it('does not write an update for a no-op field change', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    let updateCount = 0
+    const onUpdate = () => updateCount++
+    a.doc.on('update', onUpdate)
+
+    updateShape(a, 'r1', { x: rect.x })
+
+    a.doc.off('update', onUpdate)
+    expect(updateCount).toBe(0)
+  })
+
+  it('uses LOCAL as the origin for add, update, and delete transactions', () => {
+    const { a } = twoBoards()
+    const origins: unknown[] = []
+    a.doc.on('afterTransaction', transaction => origins.push(transaction.origin))
+
+    addShape(a, rect)
+    updateShape(a, 'r1', { x: 10 })
+    deleteShape(a, 'r1')
+
+    expect(origins).toEqual([LOCAL, LOCAL, LOCAL])
+  })
+
+  it('converges concurrent adds with both ids in the same order', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    addShape(b, { ...rect, id: 'r2' })
+    sync()
+
+    const orderA = toBoardState(a).order
+    const orderB = toBoardState(b).order
+    expect(orderA).toHaveLength(2)
+    expect(orderA).toContain('r1')
+    expect(orderA).toContain('r2')
+    expect(orderA).toEqual(orderB)
+  })
+})
