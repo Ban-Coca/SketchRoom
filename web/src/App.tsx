@@ -1,34 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import Canvas from './components/Canvas'
 import type { Tool } from './state/type'
 import Toolbar from './components/Toolbar'
 import { useHistory } from './state/hooks/useHistory'
 import type { BoardState } from './state/type'
-import { loadBoard } from './state/storage'
+import { createBoardDoc } from './state/board/boardDoc'
+import { useBoard } from './state/board'
+import * as boardApi from './state/board'
 
 const emptyBoard: BoardState = { shapes: {}, order: [] }
 
 function App() {
-  const [initial, setInitial] = useState<BoardState | null>(null)
-
+  const [board] = useState(() => createBoardDoc())
   useEffect(() => {
-    let cancelled = false
-    loadBoard().then((saved) => {
-      if (!cancelled) setInitial(saved ?? emptyBoard)
-    })
-    return () => { cancelled = true}
-  }, [])
+    if (import.meta.env.DEV) Object.assign(window, { board, boardApi })
+  })
 
-  if (!initial) return <div>Loading...</div>
-
-  return <Editor initial={initial} />
+  return <Editor board={board} />
 }
 
-function Editor({ initial }: { initial: BoardState }) {
+function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const history = useHistory(initial)
+  const history = useHistory(emptyBoard)
+  const state = useBoard(board)
 
   function handleToolChange(nextTool: Tool) {
     setTool(nextTool)
@@ -58,17 +54,17 @@ function Editor({ initial }: { initial: BoardState }) {
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
           <Canvas
+            board={board}
             tool={tool}
             onToolChange={handleToolChange}
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}
-            state={history.state}
+            state={state}
             commit={history.commit}
             live={history.live}
             checkpoint={history.checkpoint}
             undo={history.undo}
             redo={history.redo}
-            initialState={initial}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>

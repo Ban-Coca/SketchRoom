@@ -6,9 +6,9 @@ import { addShape, deleteShape, duplicateShape, getPolygonPoints, updateShape } 
 import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
-import { saveBoard } from "../state/storage";
 import { getToolForShortcut } from "../state/toolShortcuts";
 import ZoomControls from "./ZoomControls";
+import type { BoardDoc } from "../state/board/boardDoc";
 
 const allAnchors = [
   'top-left', 'top-center', 'top-right',
@@ -28,7 +28,7 @@ interface CanvasProps {
     checkpoint: () => void
     undo: () => void
     redo: () => void
-    initialState: BoardState
+    board: BoardDoc
 }
 
 interface Draft {
@@ -50,17 +50,14 @@ export default function Canvas({
     live,
     checkpoint,
     undo,
-    redo,
-    initialState
+    redo
 }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
-    const stateRef = useRef(state)
-    const viewRef = useRef<ViewState>(initialState.view ?? { x: 0, y: 0, scale: 1 })
     const surfaceRef = useRef<HTMLDivElement | null>(null)
     const [draft, setDraft] = useState<Draft | null>(null)
     const [lineDraft, setLineDraft] = useState<{ x: number, y: number, points: number[] } | null>(null)
     const [editingId, setEditingId] = useState<string | null>(null)
-    const [view, setView] = useState<ViewState>(initialState.view ?? { x: 0, y: 0, scale: 1 })
+    const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: 0, height: 0 })
     const trRef = useRef<Konva.Transformer>(null)
     const clipboardRef = useRef<{ shape: ShapeType, pasteCount: number } | null>(null)
@@ -92,14 +89,6 @@ export default function Canvas({
         const pointer = stage.getPointerPosition()
         updateCursor(pointer ? stage.getIntersection(pointer) ?? stage : stage)
     }, [tool, updateCursor])
-
-    useEffect(() => {
-        stateRef.current = state
-    }, [state])
-
-    useEffect(() => {
-        viewRef.current = view
-    }, [view])
 
     useEffect(function() {
         const surface = surfaceRef.current
@@ -216,22 +205,6 @@ export default function Canvas({
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
     }, [onToolChange, editingId, draft, lineDraft])
-
-    useEffect(() => {
-        if (state === initialState && view === initialState.view) return
-        const timer = setTimeout(() => saveBoard({ ...state, view }), 500)
-        return () => clearTimeout(timer)
-    }, [state, view, initialState])
-
-    useEffect(() => {
-        function flush() {
-            if (document.visibilityState === 'hidden') {
-                saveBoard({ ...stateRef.current, view: viewRef.current })
-            }
-        }
-        document.addEventListener('visibilitychange', flush)
-        return () => document.removeEventListener('visibilitychange', flush)
-    }, [])
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();

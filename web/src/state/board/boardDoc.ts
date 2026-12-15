@@ -27,6 +27,7 @@ export function addShape(b: BoardDoc, shape: Shape): void {
         b.shapes.set(shape.id, ymap)
         b.order.push([shape.id])
     }, LOCAL)
+    console.log('[boardDoc] addShape succeeded:', shape.id)
 }
 
 export function updateShape(b: BoardDoc, id: string, changes: Partial<Shape>): void {
@@ -39,6 +40,7 @@ export function updateShape(b: BoardDoc, id: string, changes: Partial<Shape>): v
             if (ymap.get(key) !== value) ymap.set(key, value)
         }
     }, LOCAL)
+    console.log('[boardDoc] updateShape succeeded:', id)
 }
 
 export function deleteShape(b: BoardDoc, id: string): void {
@@ -50,14 +52,34 @@ export function deleteShape(b: BoardDoc, id: string): void {
             if(ids[i] === id) b.order.delete(i, 1)
         }
     }, LOCAL)
+    console.log('[boardDoc] deleteShape succeeded:', id)
 }
 
-export function toBoardState(b: BoardDoc): BoardState {
+function sameShapeFields(current: Partial<Shape>, previous: Shape): boolean {
+    const currentFields = Object.entries(current)
+    const previousFields = new Map<string, unknown>(Object.entries(previous))
+    if (currentFields.length !== previousFields.size) return false
+
+    return currentFields.every(([key, currentValue]) => {
+        if (!previousFields.has(key)) return false
+        const previousValue = previousFields.get(key)
+        if (key === 'points' && Array.isArray(currentValue) && Array.isArray(previousValue)) {
+            return currentValue.length === previousValue.length
+                && currentValue.every((point, index) => point === previousValue[index])
+        }
+        return currentValue === previousValue
+    })
+}
+
+export function toBoardState(b: BoardDoc, prev?: BoardState): BoardState {
     const shapes: Record<string, Shape> = {}
     b.shapes.forEach((ymap, id) => {
         const json = ymap.toJSON() as Partial<Shape>
         if(typeof json.id === 'string' && SHAPE_TYPES.includes(json.type as string)) {
-            shapes[id] = json as Shape
+            const previousShape = prev?.shapes[id]
+            shapes[id] = previousShape && sameShapeFields(json, previousShape)
+                ? previousShape
+                : json as Shape
         }
     })
 
