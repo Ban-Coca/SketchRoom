@@ -35,6 +35,29 @@ describe('boardDoc', () => {
     expect(toBoardState(b).shapes.free1).toEqual(shape)
   })
 
+  it('reuses unchanged shape objects, including equal points arrays', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    const pointsShape: Shape = {
+      id: 'free1',
+      type: 'freedraw',
+      x: 12,
+      y: 24,
+      points: [12, 24, 18, 30],
+      stroke: '#123456',
+      strokeWidth: 3,
+    }
+    addShape(a, pointsShape)
+    const previous = toBoardState(a)
+
+    updateShape(a, 'r1', { fill: 'blue' })
+    updateShape(a, 'free1', { points: [...pointsShape.points] })
+
+    const next = toBoardState(a, previous)
+    expect(next.shapes.r1).not.toBe(previous.shapes.r1)
+    expect(next.shapes.free1).toBe(previous.shapes.free1)
+  })
+
   it('updates only supplied fields, ignores id and type, and ignores unknown ids', () => {
     const { a } = twoBoards()
     addShape(a, rect)
