@@ -2,7 +2,7 @@ import { Ellipse, Rect, Arrow, Line } from "react-konva";
 import type { Shape } from "../state/type"
 import TextShapeView from "./TextShapeView";
 import StickyShapeView from "./StickyShapeView";
-import { getPolygonPoints } from "../state/shapes";
+import { getPolygonPoints } from "../state/shapeGeometry";
 
 interface ShapeRendererProps {
     shape: Shape

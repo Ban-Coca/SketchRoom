@@ -55,6 +55,53 @@ export function deleteShape(b: BoardDoc, id: string): void {
     console.log('[boardDoc] deleteShape succeeded:', id)
 }
 
+function moveShape(
+    b: BoardDoc,
+    id: string,
+    getTargetIndex: (currentIndex: number, remainingLength: number) => number,
+): void {
+    if (!b.shapes.has(id)) return
+
+    const currentOrder = b.order.toArray()
+    const currentIndex = currentOrder.indexOf(id)
+    if (currentIndex === -1) return
+
+    const remaining = currentOrder.filter((shapeId) => shapeId !== id)
+    const targetIndex = Math.max(0, Math.min(getTargetIndex(currentIndex, remaining.length), remaining.length))
+    const nextOrder = [
+        ...remaining.slice(0, targetIndex),
+        id,
+        ...remaining.slice(targetIndex),
+    ]
+
+    if (nextOrder.length === currentOrder.length && nextOrder.every((shapeId, index) => shapeId === currentOrder[index])) {
+        return
+    }
+
+    b.doc.transact(() => {
+        for (let index = currentOrder.length - 1; index >= 0; index--) {
+            if (currentOrder[index] === id) b.order.delete(index, 1)
+        }
+        b.order.insert(targetIndex, [id])
+    }, LOCAL)
+}
+
+export function bringToFront(b: BoardDoc, id: string): void {
+    moveShape(b, id, (_currentIndex, remainingLength) => remainingLength)
+}
+
+export function sendToBack(b: BoardDoc, id: string): void {
+    moveShape(b, id, () => 0)
+}
+
+export function bringForward(b: BoardDoc, id: string): void {
+    moveShape(b, id, (currentIndex) => currentIndex + 1)
+}
+
+export function sendBackward(b: BoardDoc, id: string): void {
+    moveShape(b, id, (currentIndex) => currentIndex - 1)
+}
+
 function sameShapeFields(current: Partial<Shape>, previous: Shape): boolean {
     const currentFields = Object.entries(current)
     const previousFields = new Map<string, unknown>(Object.entries(previous))

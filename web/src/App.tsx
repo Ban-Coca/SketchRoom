@@ -60,9 +60,6 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}
             state={state}
-            commit={history.commit}
-            live={history.live}
-            checkpoint={history.checkpoint}
             undo={history.undo}
             redo={history.redo}
           />

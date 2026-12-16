@@ -1,6 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import * as Y from 'yjs'
-import { createBoardDoc, addShape, updateShape, deleteShape, toBoardState, LOCAL } from './boardDoc'
+import {
+  createBoardDoc,
+  addShape,
+  updateShape,
+  deleteShape,
+  bringToFront,
+  sendToBack,
+  bringForward,
+  sendBackward,
+  toBoardState,
+  LOCAL,
+} from './boardDoc'
 import type { Shape } from '../type'
 
 function sync(a: Y.Doc, b: Y.Doc) {
@@ -116,6 +127,80 @@ describe('boardDoc', () => {
     deleteShape(a, 'r1')
 
     expect(a.order.toArray()).not.toContain('r1')
+  })
+
+  it('moves shapes through the layer order', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    addShape(a, { ...rect, id: 'r3' })
+
+    bringToFront(a, 'r1')
+    expect(toBoardState(a).order).toEqual(['r2', 'r3', 'r1'])
+
+    sendToBack(a, 'r1')
+    expect(toBoardState(a).order).toEqual(['r1', 'r2', 'r3'])
+
+    bringForward(a, 'r1')
+    expect(toBoardState(a).order).toEqual(['r2', 'r1', 'r3'])
+
+    sendBackward(a, 'r1')
+    expect(toBoardState(a).order).toEqual(['r1', 'r2', 'r3'])
+  })
+
+  it('removes duplicate occurrences when moving a shape', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    a.order.push(['r1'])
+
+    bringToFront(a, 'r1')
+
+    expect(toBoardState(a).order).toEqual(['r2', 'r1'])
+    expect(a.order.toArray()).toEqual(['r2', 'r1'])
+  })
+
+  it('syncs layer ordering changes between documents', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    addShape(a, { ...rect, id: 'r3' })
+    sync()
+
+    bringForward(a, 'r1')
+    sync()
+
+    expect(toBoardState(a).order).toEqual(['r2', 'r1', 'r3'])
+    expect(toBoardState(b).order).toEqual(toBoardState(a).order)
+  })
+
+  it('uses LOCAL as the origin for layer-order transactions', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    const origins: unknown[] = []
+    a.doc.on('afterTransaction', transaction => origins.push(transaction.origin))
+
+    bringToFront(a, 'r1')
+
+    expect(origins).toEqual([LOCAL])
+  })
+
+  it('does not write when a shape is already at its target position', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    let updateCount = 0
+    const onUpdate = () => updateCount++
+    a.doc.on('update', onUpdate)
+
+    bringToFront(a, 'r2')
+    sendToBack(a, 'r1')
+    bringForward(a, 'r2')
+    sendBackward(a, 'r1')
+
+    a.doc.off('update', onUpdate)
+    expect(updateCount).toBe(0)
   })
 
   it('cleans duplicate and ghost ids from order and appends unordered shapes', () => {
