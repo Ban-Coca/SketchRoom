@@ -3,13 +3,10 @@ import './App.css'
 import Canvas from './components/Canvas'
 import type { Tool } from './state/type'
 import Toolbar from './components/Toolbar'
-import { useHistory } from './state/hooks/useHistory'
-import type { BoardState } from './state/type'
 import { createBoardDoc } from './state/board/boardDoc'
 import { useBoard } from './state/board'
 import * as boardApi from './state/board'
 
-const emptyBoard: BoardState = { shapes: {}, order: [] }
 
 function App() {
   const [board] = useState(() => createBoardDoc())
@@ -23,7 +20,6 @@ function App() {
 function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const history = useHistory(emptyBoard)
   const state = useBoard(board)
 
   useEffect(() => {
@@ -53,10 +49,10 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
         <Toolbar
           tool={tool}
           onToolChange={handleToolChange}
-          onUndo={history.undo}
-          onRedo={history.redo}
-          canUndo={history.canUndo}
-          canRedo={history.canRedo}
+          onUndo={() => {}}
+          onRedo={() => {}}
+          canUndo={false}
+          canRedo={false}
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
           <Canvas
@@ -66,8 +62,8 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}
             state={state}
-            undo={history.undo}
-            redo={history.redo}
+            undo={() => {}}
+            redo={() => {}}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>
