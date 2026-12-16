@@ -2,7 +2,7 @@ import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow, Line } from "re
 import { useCallback, useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
-import { duplicateShape, getPolygonPoints } from "../state/shapes";
+import { getPolygonPoints } from "../state/shapeGeometry";
 import { addShape, deleteShape, updateShape } from "../state/board";
 import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
@@ -24,9 +24,6 @@ interface CanvasProps {
     selectedId: string | null
     onSelectedIdChange: (id: string | null) => void
     state: BoardState
-    commit: (fn: (state: BoardState) => BoardState) => void
-    live: (fn: (state: BoardState) => BoardState) => void
-    checkpoint: () => void
     undo: () => void
     redo: () => void
     board: BoardDoc
@@ -47,9 +44,6 @@ export default function Canvas({
     selectedId,
     onSelectedIdChange,
     state,
-    commit,
-    live,
-    checkpoint,
     undo,
     redo,
     board
@@ -155,11 +149,18 @@ export default function Canvas({
                 e.preventDefault()
                 if (!selectedId) return
 
-                const result = duplicateShape(state, selectedId)
-                if (!result.id) return
+                const shape = state.shapes[selectedId]
+                if (!shape) return
 
-                commit(() => result.state)
-                onSelectedIdChange(result.id)
+                const duplicate: ShapeType = {
+                    ...shape,
+                    id: crypto.randomUUID(),
+                    x: shape.x + 20,
+                    y: shape.y + 20,
+                    ...('points' in shape ? { points: [...shape.points] } : {}),
+                }
+                addShape(board, duplicate)
+                onSelectedIdChange(duplicate.id)
             } else if (key === 'c' && selectedId && state.shapes[selectedId]) {
                 e.preventDefault()
                 const shape = state.shapes[selectedId]
@@ -188,7 +189,7 @@ export default function Canvas({
 
         window.addEventListener('keydown', handleKeyDown)
         return () =>  window.removeEventListener('keydown', handleKeyDown)
-    }, [selectedId, state, commit, onSelectedIdChange, undo, redo, editingId, draft, lineDraft, board])
+    }, [selectedId, state, onSelectedIdChange, undo, redo, editingId, draft, lineDraft, board])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
@@ -275,33 +276,14 @@ export default function Canvas({
         const shape = state.shapes[id]
         if (!shape || (shape.x === x && shape.y === y)) return
 
-        commit(function(currentState) {
-            const shape = currentState.shapes[id];
-            if (!shape) return currentState;
-
-            return {
-                ...currentState,
-                shapes: {
-                    ...currentState.shapes,
-                    [id]: { ...shape, x, y }
-                }
-            };
-        });
+        updateShape(board, id, { x, y })
     };
 
     function handleTextChange(id: string, text: string) {
-        commit((currentState) => {
-            const shape = currentState.shapes[id];
-            if (!shape || (shape.type !== 'text' && shape.type !== 'sticky')) return currentState;
+        const shape = state.shapes[id]
+        if (!shape || (shape.type !== 'text' && shape.type !== 'sticky')) return
 
-            return {
-                ...currentState,
-                shapes: {
-                    ...currentState.shapes,
-                    [id]: { ...shape, text },
-                },
-            };
-        });
+        updateShape(board, id, { text })
     }
 
     function handleMouseDown(e: KonvaEventObject<MouseEvent>) {
@@ -476,9 +458,7 @@ export default function Canvas({
         updateShape(board, id, changes)
     }
 
-    function handleLiveResize(id: string, changes: Partial<ShapeType>) {
-        live((s) => updateShape(s, id, changes))
-    }
+    const handleResizeStart = useCallback(() => undefined, [])
 
     return (
         <div className="canvas-surface" ref={surfaceRef}>
@@ -600,8 +580,8 @@ export default function Canvas({
                         onSelect={handleSelect}
                         isSelected={selectedId === id}
                         onResize={handleResize}
-                        onResizeStart={checkpoint}
-                        onLiveResize={handleLiveResize}
+                        onResizeStart={handleResizeStart}
+                        onLiveResize={handleResize}
                     />
                 ))}
 
