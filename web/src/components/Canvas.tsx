@@ -53,6 +53,12 @@ export default function Canvas({
     const [draft, setDraft] = useState<Draft | null>(null)
     const [lineDraft, setLineDraft] = useState<{ x: number, y: number, points: number[] } | null>(null)
     const [editingId, setEditingId] = useState<string | null>(null)
+    useEffect(() => {
+        // Remote board updates can invalidate the active editor.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (editingId && !state.shapes[editingId]) setEditingId(null)
+    }, [state, editingId])
+
     const [view, setView] = useState<ViewState>({ x: 0, y: 0, scale: 1 })
     const [size, setSize] = useState({ width: 0, height: 0 })
     const trRef = useRef<Konva.Transformer>(null)
@@ -112,17 +118,15 @@ export default function Canvas({
     }, [selectedId, editingId, state])
 
     useEffect(() => {
-        if (selectedId && !state.shapes[selectedId]) onSelectedIdChange(null)
-        if (editingId && !state.shapes[editingId]) onSelectedIdChange(null)
-    }, [state, selectedId, editingId, onSelectedIdChange])
-
-    useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
             if (e.key !== 'Delete' && e.key !== 'Backspace') return
             if(!selectedId || editingId) return
 
             const tag = (e.target as HTMLElement).tagName
             if (tag === 'INPUT' || tag === 'TEXTAREA') return
+
+            const shape = state.shapes[selectedId]
+            if (!shape) return
 
             e.preventDefault()
             deleteShape(board, selectedId)
@@ -132,7 +136,7 @@ export default function Canvas({
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
 
-    }, [selectedId, editingId, onSelectedIdChange, board])
+    }, [selectedId, state, editingId, onSelectedIdChange, board])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
@@ -161,9 +165,12 @@ export default function Canvas({
                 }
                 addShape(board, duplicate)
                 onSelectedIdChange(duplicate.id)
-            } else if (key === 'c' && selectedId && state.shapes[selectedId]) {
-                e.preventDefault()
+            } else if (key === 'c') {
+                if (!selectedId) return
                 const shape = state.shapes[selectedId]
+                if (!shape) return
+
+                e.preventDefault()
                 clipboardRef.current = {
                     shape: { ...shape, ...('points' in shape ? { points: [...shape.points] } : {}) },
                     pasteCount: 0,
@@ -284,6 +291,11 @@ export default function Canvas({
         if (!shape || (shape.type !== 'text' && shape.type !== 'sticky')) return
 
         updateShape(board, id, { text })
+    }
+
+    function handleStartEdit(id: string) {
+        if (!state.shapes[id]) return
+        setEditingId(id)
     }
 
     function handleMouseDown(e: KonvaEventObject<MouseEvent>) {
@@ -450,11 +462,12 @@ export default function Canvas({
     }
 
     function handleSelect(id: string) {
-        if (tool !== 'select') return
+        if (tool !== 'select' || !state.shapes[id]) return
         onSelectedIdChange(id)
     }
 
     function handleResize(id: string, changes: Partial<ShapeType>) {
+        if (!state.shapes[id]) return
         updateShape(board, id, changes)
     }
 
@@ -574,7 +587,7 @@ export default function Canvas({
                         draggable={tool === 'select'}
                         isEditing={editingId === id}
                         onMove={handleShapeMove}
-                        onStartEdit={setEditingId}
+                        onStartEdit={handleStartEdit}
                         onStopEdit={() => setEditingId(null)}
                         onTextChange={handleTextChange}
                         onSelect={handleSelect}

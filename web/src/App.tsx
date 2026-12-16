@@ -26,6 +26,12 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
   const history = useHistory(emptyBoard)
   const state = useBoard(board)
 
+  useEffect(() => {
+    // Remote board updates can invalidate this local selection.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (selectedId && !state.shapes[selectedId]) setSelectedId(null)
+  }, [state, selectedId])
+
   function handleToolChange(nextTool: Tool) {
     setTool(nextTool)
     if (nextTool !== 'select') setSelectedId(null)
