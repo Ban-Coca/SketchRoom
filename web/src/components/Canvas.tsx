@@ -2,7 +2,8 @@ import { Stage, Layer, Shape, Rect, Ellipse, Transformer, Arrow, Line } from "re
 import { useCallback, useEffect, useRef, useState } from "react";
 import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
-import { addShape, deleteShape, duplicateShape, getPolygonPoints, updateShape } from "../state/shapes";
+import { duplicateShape, getPolygonPoints } from "../state/shapes";
+import { addShape, deleteShape, updateShape } from "../state/board";
 import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
@@ -50,7 +51,8 @@ export default function Canvas({
     live,
     checkpoint,
     undo,
-    redo
+    redo,
+    board
 }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const surfaceRef = useRef<HTMLDivElement | null>(null)
@@ -129,14 +131,14 @@ export default function Canvas({
             if (tag === 'INPUT' || tag === 'TEXTAREA') return
 
             e.preventDefault()
-            commit((s) => deleteShape(s, selectedId))
+            deleteShape(board, selectedId)
             onSelectedIdChange(null)
         }
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
 
-    }, [selectedId, editingId, onSelectedIdChange, commit])
+    }, [selectedId, editingId, onSelectedIdChange, board])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
@@ -178,7 +180,7 @@ export default function Canvas({
                     ...('points' in shape ? { points: [...shape.points] } : {}),
                 }
                 clipboardRef.current = { ...clipboard, pasteCount }
-                commit((currentState) => addShape(currentState, pastedShape))
+                addShape(board, pastedShape)
                 onSelectedIdChange(pastedShape.id)
             } else if(key === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
             else if ((key === 'z' && e.shiftKey) || key === 'y') { e.preventDefault(); redo()}
@@ -186,7 +188,7 @@ export default function Canvas({
 
         window.addEventListener('keydown', handleKeyDown)
         return () =>  window.removeEventListener('keydown', handleKeyDown)
-    }, [selectedId, state, commit, onSelectedIdChange, undo, redo, editingId, draft, lineDraft])
+    }, [selectedId, state, commit, onSelectedIdChange, undo, redo, editingId, draft, lineDraft, board])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
@@ -331,7 +333,7 @@ export default function Canvas({
                 fontSize: 20,
                 fill: "#ffffff"
             }
-            commit((s) => addShape(s, shape))
+            addShape(board, shape)
             onToolChange('select')
         }
 
@@ -348,7 +350,7 @@ export default function Canvas({
                 fill: "#fde68a"
             }
 
-            commit((s) => addShape(s, shape))
+            addShape(board, shape)
             onToolChange('select')
         }
         
@@ -403,7 +405,7 @@ export default function Canvas({
                         stroke: '#60a5fa',
                         strokeWidth: 3,
                     }
-                    commit((s) => addShape(s, shape))
+                    addShape(board, shape)
                 }
             } else if (tool === 'freedraw') {
                 let length = 0
@@ -423,7 +425,7 @@ export default function Canvas({
                         stroke: '#60a5fa',
                         strokeWidth: 3,
                     }
-                    commit((s) => addShape(s, shape))
+                    addShape(board, shape)
                 }
             }
 
@@ -460,7 +462,7 @@ export default function Canvas({
                 return
         }
 
-        commit((s) => addShape(s, shape))
+        addShape(board, shape)
         setDraft(null)
         onToolChange('select')
     }
@@ -471,7 +473,7 @@ export default function Canvas({
     }
 
     function handleResize(id: string, changes: Partial<ShapeType>) {
-        commit((s) => updateShape(s, id, changes))
+        updateShape(board, id, changes)
     }
 
     function handleLiveResize(id: string, changes: Partial<ShapeType>) {
