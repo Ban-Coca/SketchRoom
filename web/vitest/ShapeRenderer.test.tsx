@@ -34,7 +34,6 @@ const createProps = () => ({
   onSelect: vi.fn(),
   onResize: vi.fn(),
   onResizeStart: vi.fn(),
-  onLiveResize: vi.fn(),
   isSelected: false,
 })
 
@@ -194,7 +193,7 @@ describe('ShapeRenderer', () => {
     })
   })
 
-  it('passes checkpoint and live resize handlers to sticky notes', () => {
+  it('passes resize handlers to sticky notes', () => {
     const props = createProps()
     const shape = {
       id: 'sticky-1',
@@ -212,7 +211,7 @@ describe('ShapeRenderer', () => {
 
     expect(element?.type).toBe(stickyShapeViewMock)
     expect(element?.props.onResizeStart).toBe(props.onResizeStart)
-    expect(element?.props.onLiveResize).toBe(props.onLiveResize)
+    expect(element?.props.onResize).toBe(props.onResize)
   })
 
   it('renders arrows with a visible shaft and reports selection', () => {

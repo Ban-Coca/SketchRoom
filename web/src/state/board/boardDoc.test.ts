@@ -253,4 +253,109 @@ describe('boardDoc', () => {
     expect(orderA).toContain('r2')
     expect(orderA).toEqual(orderB)
   })
+
+  it('undoes and redoes an add', () => {
+    const { a } = twoBoards()
+
+    addShape(a, rect)
+    expect(toBoardState(a).shapes.r1).toEqual(rect)
+
+    a.undoManager.undo()
+    expect(toBoardState(a).shapes.r1).toBeUndefined()
+
+    a.undoManager.redo()
+    expect(toBoardState(a).shapes.r1).toEqual(rect)
+  })
+
+  it('undoes separate updates and restores their old fields', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+
+    updateShape(a, 'r1', { x: 25 })
+    updateShape(a, 'r1', { fill: 'blue' })
+
+    expect(a.undoManager.undoStack).toHaveLength(3)
+
+    a.undoManager.undo()
+    expect(toBoardState(a).shapes.r1).toEqual({ ...rect, x: 25 })
+
+    a.undoManager.undo()
+    expect(toBoardState(a).shapes.r1).toEqual(rect)
+  })
+
+  it('undoes a delete and restores the shape fields and layer position', () => {
+    const { a } = twoBoards()
+    const r2: Shape = { ...rect, id: 'r2', x: 20, fill: 'green' }
+    const r3: Shape = { ...rect, id: 'r3', x: 40, fill: 'blue' }
+    addShape(a, r2)
+    addShape(a, rect)
+    addShape(a, r3)
+
+    deleteShape(a, 'r1')
+    expect(toBoardState(a).shapes.r1).toBeUndefined()
+    expect(toBoardState(a).order).toEqual(['r2', 'r3'])
+
+    a.undoManager.undo()
+    expect(toBoardState(a).shapes.r1).toEqual(rect)
+    expect(toBoardState(a).order).toEqual(['r2', 'r1', 'r3'])
+  })
+
+  it('does not undo remote edits', () => {
+    const { a, b, sync } = twoBoards()
+
+    addShape(b, rect)
+    sync()
+
+    expect(a.undoManager.undoStack).toHaveLength(0)
+
+    a.undoManager.undo()
+    sync()
+
+    expect(toBoardState(a).shapes.r1).toEqual(rect)
+    expect(toBoardState(b).shapes.r1).toEqual(rect)
+  })
+
+  it('undoes only the local users changes', () => {
+    const { a, b, sync } = twoBoards()
+    const r2: Shape = { ...rect, id: 'r2', fill: 'green' }
+
+    addShape(a, rect)
+    addShape(b, r2)
+    sync()
+
+    a.undoManager.undo()
+    sync()
+
+    expect(toBoardState(a).shapes.r1).toBeUndefined()
+    expect(toBoardState(b).shapes.r1).toBeUndefined()
+    expect(toBoardState(a).shapes.r2).toEqual(r2)
+    expect(toBoardState(b).shapes.r2).toEqual(r2)
+  })
+
+  it('clears redo when a new action is performed', () => {
+    const { a } = twoBoards()
+    addShape(a, rect)
+
+    a.undoManager.undo()
+    expect(a.undoManager.redoStack).toHaveLength(1)
+
+    addShape(a, { ...rect, id: 'r2', fill: 'green' })
+    expect(a.undoManager.redoStack).toHaveLength(0)
+  })
+
+  it('syncs undo and redo changes', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes.r1).toBeUndefined()
+    expect(toBoardState(b).order).not.toContain('r1')
+
+    a.undoManager.redo()
+    sync()
+    expect(toBoardState(b).shapes.r1).toEqual(rect)
+    expect(toBoardState(b).order).toContain('r1')
+  })
 })
