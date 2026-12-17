@@ -84,15 +84,6 @@
   font-size: 12px;
 }
 
-.workspace-label::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #9c7aff;
-  box-shadow: 0 0 10px rgb(156 122 255 / 45%);
-  content: '';
-}
-
 .editor-main {
   display: flex;
   flex: 1;
@@ -215,6 +206,34 @@
   font-size: 11px;
   letter-spacing: 0.01em;
   pointer-events: none;
+}
+
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #9da2b2;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.connection-indicator__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e6ad58;
+}
+
+.connection-indicator--syncing .connection-indicator__dot {
+  background: #9c7aff;
+}
+
+.connection-indicator--synced .connection-indicator__dot {
+  background: #62c98b;
+}
+
+.connection-indicator--offline .connection-indicator__dot {
+  background: #e06c75;
 }
 
 @media (max-width: 560px) {
