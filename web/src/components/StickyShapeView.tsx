@@ -16,7 +16,7 @@ interface StickyShapeViewProps {
     onMove: (id: string, x: number, y: number) => void
     onSelect: (id: string) => void
     onResizeStart: () => void
-    onLiveResize: (id: string, changes: Partial<Shape>) => void
+    onResize: (id: string, changes: Partial<Shape>) => void
 }
 
 const PADDING = 12
@@ -32,7 +32,7 @@ function StickyShapeView({
   onMove,
   onSelect,
   onResizeStart,
-  onLiveResize,
+  onResize,
 }: StickyShapeViewProps) {
   const [node, setNode] = useState<Konva.Text | null>(null)
 
@@ -59,20 +59,22 @@ function StickyShapeView({
                 onDblClick={() => onStartEdit(shape.id)}
                 onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                 onTransformStart={onResizeStart}
-                onTransform={(e) => {
+                onTransformEnd={(e) => {
                     const node = e.target
                     const scaleX = node.scaleX()
                     const scaleY = node.scaleY()
 
-                    node.scaleX(1)
-                    node.scaleY(1)
-
-                    onLiveResize(shape.id, {
+                    const changes = {
                         x: node.x(),
                         y: node.y(),
                         width: Math.max(60, shape.width * scaleX),
                         height: Math.max(60, shape.height * scaleY),
-                    })
+                    }
+
+                    node.scaleX(1)
+                    node.scaleY(1)
+
+                    onResize(shape.id, changes)
                 }}
             >
                 <Rect

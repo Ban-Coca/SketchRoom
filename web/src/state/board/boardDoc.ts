@@ -8,13 +8,20 @@ export interface BoardDoc {
     doc: Y.Doc
     shapes: Y.Map<Y.Map<unknown>>
     order: Y.Array<string>
+    undoManager: Y.UndoManager
 }
 
 export function createBoardDoc(doc: Y.Doc = new Y.Doc()): BoardDoc {
+    const shapes = doc.getMap<Y.Map<unknown>>('shapes')
+    const order = doc.getArray<string>('order')
     return {
         doc,
-        shapes: doc.getMap<Y.Map<unknown>>('shapes'),
-        order: doc.getArray<string>('order')
+        shapes,
+        order,
+        undoManager: new Y.UndoManager([shapes, order], {
+            trackedOrigins: new Set([LOCAL]),
+            captureTimeout: 0
+        })
     }
 }
 

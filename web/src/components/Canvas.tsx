@@ -395,7 +395,7 @@ export default function Canvas({
                         type: 'arrow',
                         x: lineDraft.x,
                         y: lineDraft.y,
-                        points: lineDraft.points,
+                        points: [...lineDraft.points],
                         stroke: '#60a5fa',
                         strokeWidth: 3,
                     }
@@ -415,7 +415,7 @@ export default function Canvas({
                         type: 'freedraw',
                         x: lineDraft.x,
                         y: lineDraft.y,
-                        points: lineDraft.points,
+                        points: [...lineDraft.points],
                         stroke: '#60a5fa',
                         strokeWidth: 3,
                     }
@@ -594,7 +594,6 @@ export default function Canvas({
                         isSelected={selectedId === id}
                         onResize={handleResize}
                         onResizeStart={handleResizeStart}
-                        onLiveResize={handleResize}
                     />
                 ))}
 

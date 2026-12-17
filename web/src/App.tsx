@@ -5,8 +5,8 @@ import type { Tool } from './state/type'
 import Toolbar from './components/Toolbar'
 import { createBoardDoc } from './state/board/boardDoc'
 import { useBoard } from './state/board'
+import { useUndoState } from './state/board'
 import * as boardApi from './state/board'
-
 
 function App() {
   const [board] = useState(() => createBoardDoc())
@@ -21,6 +21,7 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const state = useBoard(board)
+  const { canUndo, canRedo } = useUndoState(board)
 
   useEffect(() => {
     // Remote board updates can invalidate this local selection.
@@ -49,10 +50,10 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
         <Toolbar
           tool={tool}
           onToolChange={handleToolChange}
-          onUndo={() => {}}
-          onRedo={() => {}}
-          canUndo={false}
-          canRedo={false}
+          onUndo={() => board.undoManager.undo()}
+          onRedo={() => board.undoManager.redo()}
+          canUndo={canUndo}
+          canRedo={canRedo}
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
           <Canvas
@@ -62,8 +63,8 @@ function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}
             state={state}
-            undo={() => {}}
-            redo={() => {}}
+            undo={() => board.undoManager.undo()}
+            redo={() => board.undoManager.redo()}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>

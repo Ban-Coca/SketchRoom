@@ -16,7 +16,6 @@ interface ShapeRendererProps {
     isSelected: boolean
     onResize: (id: string, changes: Partial<Shape>) => void
     onResizeStart: () => void
-    onLiveResize: (id: string, changes: Partial<Shape>) => void
 }
 
 function ShapeRenderer ({
@@ -31,7 +30,6 @@ function ShapeRenderer ({
     isSelected,
     onResize,
     onResizeStart,
-    onLiveResize,
 }: ShapeRendererProps ) {
     switch (shape.type) {
         case 'rect': 
@@ -227,7 +225,7 @@ function ShapeRenderer ({
                     onMove={onMove}
                     onSelect={onSelect}
                     onResizeStart={onResizeStart}
-                    onLiveResize={onLiveResize}
+                    onResize={onResize}
                 />
             )
     }
