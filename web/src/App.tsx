@@ -3,25 +3,48 @@ import './App.css'
 import Canvas from './components/Canvas'
 import type { Tool } from './state/type'
 import Toolbar from './components/Toolbar'
-import { createBoardDoc } from './state/board/boardDoc'
-import { useBoard } from './state/board'
-import { useUndoState } from './state/board'
+import { createBoardDoc, useBoard, useUndoState, connectBoard } from './state/board'
 import * as boardApi from './state/board'
+import type { BoardLink, BoardDoc } from './state/board'
+import type { WebsocketProvider } from 'y-websocket'
+import { useConnectionState } from './state/board/useConnectionState'
 
 function App() {
   const [board] = useState(() => createBoardDoc())
+  const [link, setLink] = useState<BoardLink | null>(null)
+
   useEffect(() => {
     if (import.meta.env.DEV) Object.assign(window, { board, boardApi })
   })
 
-  return <Editor board={board} />
+  useEffect(() => {
+    let cancelled = false
+    const l = connectBoard(board)
+
+    Promise.race([
+      l.persistence.whenSynced,
+      new Promise((resolve) => setTimeout(resolve, 3000))
+    ]).then(() => {
+      if(!cancelled) setLink(l)
+    })
+
+    return () => {
+      cancelled = true
+      l.destroy()
+      setLink(null)
+    }
+
+  }, [board])
+  if(!link) return <div className='loading'> Loading board... </div>
+  return <Editor board={board} provider={link?.provider ?? null}/>
 }
 
-function Editor({ board }: { board: ReturnType<typeof createBoardDoc> }) {
+function Editor({ board, provider }: { board: BoardDoc, provider: WebsocketProvider }) {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const state = useBoard(board)
   const { canUndo, canRedo } = useUndoState(board)
+  const connection = useConnectionState(provider)
 
   useEffect(() => {
     // Remote board updates can invalidate this local selection.
