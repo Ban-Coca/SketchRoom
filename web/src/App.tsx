@@ -8,6 +8,7 @@ import * as boardApi from './state/board'
 import type { BoardLink, BoardDoc } from './state/board'
 import type { WebsocketProvider } from 'y-websocket'
 import { useConnectionState } from './state/board/useConnectionState'
+import ConnectionIndicator from './components/ConnectionIndicator'
 
 function App() {
   const [board] = useState(() => createBoardDoc())
@@ -67,6 +68,7 @@ function Editor({ board, provider }: { board: BoardDoc, provider: WebsocketProvi
         <span className="topbar-divider" aria-hidden="true" />
         <span className="board-name">Untitled board</span>
         <span className="topbar-spacer" />
+        <ConnectionIndicator state={connection}/>
         <span className="workspace-label">Design workspace</span>
       </header>
       <main className="editor-main">
