@@ -40,9 +40,12 @@ Right now only `web` has code. `api` and `sync` are placeholders.
 
 ## Getting started
 
-Requirements: Node.js 20 or later.
+Requirements: Node.js 20 or later and Docker Compose.
 
 ```bash
+cp .env.example .env
+docker compose up -d postgres
+
 cd web
 npm install
 npm run dev
@@ -50,7 +53,7 @@ npm run dev
 
 Then open the URL that Vite prints, usually http://localhost:5173.
 
-Running the whole stack with `docker compose up` is planned for the end of the build.
+The PostgreSQL service listens on port 5432 and persists data in a Docker volume.
 
 ## Out of scope for v1
 
