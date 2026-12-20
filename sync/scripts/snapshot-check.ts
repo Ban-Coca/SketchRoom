@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as Y from 'yjs'
-import { ensureSchema, loadSnapshot, saveSnapshot, closeDb } from '../db'
+import { ensureSchema, loadSnapshot, saveSnapshot, closeDb } from '../src/db'
 
 const ROOM = 'snapshot-check-room'
 
