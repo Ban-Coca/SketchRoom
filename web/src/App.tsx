@@ -127,6 +127,7 @@ function Editor({ board, provider, identity }: { board: BoardDoc, provider: Webs
             state={state}
             undo={() => board.undoManager.undo()}
             redo={() => board.undoManager.redo()}
+            awareness={awareness}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>

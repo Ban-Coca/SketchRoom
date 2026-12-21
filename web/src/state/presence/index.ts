@@ -1,1 +1,5 @@
 export * from './presence'
+export * from './useCursorPublisher'
+export * from './cursor'
+export * from './usePresence'
+export * from './useRemoteCursors'
