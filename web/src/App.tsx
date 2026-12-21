@@ -1,16 +1,48 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import Canvas from './components/Canvas'
-import type { Tool } from './state/type'
-import Toolbar from './components/Toolbar'
-import { createBoardDoc, useBoard, useUndoState, connectBoard } from './state/board'
 import * as boardApi from './state/board'
-import type { BoardLink, BoardDoc } from './state/board'
+import {
+  connectBoard,
+  createBoardDoc,
+  useBoard,
+  useConnectionState,
+  useUndoState,
+} from './state/board'
+import type { BoardDoc, BoardLink } from './state/board'
+import type { Tool } from './state/type'
+import {
+  createIdentity,
+  loadIdentity,
+  saveIdentity,
+  usePublishIdentity,
+  usePresence,
+} from './state/presence'
+import type { UserInfo } from './state/presence'
 import type { WebsocketProvider } from 'y-websocket'
-import { useConnectionState } from './state/board/useConnectionState'
+import Toolbar from './components/Toolbar'
 import ConnectionIndicator from './components/ConnectionIndicator'
+import NamePrompt from './components/NamePrompt'
+import OnlineList from './components/OnlineList'
 
 function App() {
+  const [identity, setIdentity] = useState<UserInfo | null>(() => loadIdentity())
+
+  if (!identity) {
+    return (
+      <NamePrompt
+        onSubmit={(name) => {
+          const user = createIdentity(name)
+          saveIdentity(user)
+          setIdentity(user)
+        }}
+      />
+    )
+  }
+  return <BoardApp identity={identity} />
+}
+
+function BoardApp({ identity }: { identity: UserInfo }) {
   const [board] = useState(() => createBoardDoc())
   const [link, setLink] = useState<BoardLink | null>(null)
 
@@ -36,16 +68,20 @@ function App() {
     }
 
   }, [board])
-  if(!link) return <div className='loading'> Loading board... </div>
-  return <Editor board={board} provider={link?.provider ?? null}/>
+
+  if (!link) return <div className="loading">Loading board…</div>
+  return <Editor board={board} provider={link.provider} identity={identity} />
 }
 
-function Editor({ board, provider }: { board: BoardDoc, provider: WebsocketProvider }) {
+function Editor({ board, provider, identity }: { board: BoardDoc, provider: WebsocketProvider, identity: UserInfo }) {
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const state = useBoard(board)
   const { canUndo, canRedo } = useUndoState(board)
   const connection = useConnectionState(provider)
+  const awareness = provider.awareness
+  usePublishIdentity(awareness, identity)
+  const peers = usePresence(awareness, identity.id)
 
   useEffect(() => {
     // Remote board updates can invalidate this local selection.
@@ -69,6 +105,7 @@ function Editor({ board, provider }: { board: BoardDoc, provider: WebsocketProvi
         <span className="board-name">Untitled board</span>
         <span className="topbar-spacer" />
         <ConnectionIndicator state={connection}/>
+        <OnlineList peers={peers} />
         <span className="workspace-label">Design workspace</span>
       </header>
       <main className="editor-main">

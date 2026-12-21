@@ -1,4 +1,4 @@
-import type { ConnectionState } from '../state/board/useConnectionState'
+import type { ConnectionState } from '../state/board'
 
 const statusDetails: Record<ConnectionState, string> = {
   connecting: 'Connecting to the board',
