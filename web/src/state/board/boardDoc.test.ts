@@ -358,4 +358,38 @@ describe('boardDoc', () => {
     expect(toBoardState(b).shapes.r1).toEqual(rect)
     expect(toBoardState(b).order).toContain('r1')
   })
+
+  it('merges independent offline edits', () => {
+    const { a, b, sync: s } = twoBoards()
+    addShape(a, { ...rect }); s()
+
+    // "offline": no sync between these edits
+    updateShape(a, 'r1', { x: 100 })
+    addShape(b, { ...rect, id: 'r2' })
+    updateShape(b, 'r1', { fill: 'blue' })
+
+    s()
+    expect(toBoardState(a)).toEqual(toBoardState(b))
+    expect(toBoardState(a).shapes.r1).toMatchObject({ x: 100, fill: 'blue' })
+    expect(toBoardState(a).order).toContain('r2')
+  })
+
+  it('keeps remote updates out of undo history', () => {
+    const { a, b, sync: s } = twoBoards()
+    addShape(b, { ...rect }); s()
+    expect(a.undoManager.undoStack.length).toBe(0)
+  })
+
+  it('undo after a merge only reverts my own edit', () => {
+    const { a, b, sync: s } = twoBoards()
+    addShape(a, { ...rect }); s()
+    updateShape(a, 'r1', { x: 100 })
+    updateShape(b, 'r1', { fill: 'blue' })
+    s()
+    a.undoManager.undo()
+    s()
+    expect(toBoardState(b).shapes.r1).toMatchObject({ x: 0, fill: 'blue' })
+    expect(toBoardState(a)).toEqual(toBoardState(b))
+  })
 })
+
