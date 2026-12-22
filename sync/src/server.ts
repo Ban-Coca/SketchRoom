@@ -3,6 +3,7 @@ import { WebSocketServer } from 'ws'
 import { setupWSConnection, setPersistence } from 'y-websocket/bin/utils'
 import { ensureSchema, closeDb } from './db'
 import { bindState, writeState, flushAll } from './persistence'
+import { log } from './logger'
 
 const host = process.env.HOST ?? 'localhost'
 const port = Number(process.env.PORT ?? 1234)
@@ -10,17 +11,43 @@ const ROOM_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
 
 setPersistence({ bindState, writeState, provider: null})
 
-const server = http.createServer((_req, res) => {
+const server = http.createServer((req, res) => {
+    log('debug', 'http.request', { method: req.method })
     res.writeHead(200, { 'Content-Type': 'text/plain' })
     res.end('okay')
 })
 
 const wss = new WebSocketServer({ noServer: true})
-wss.on('connection', (ws, req) =>  setupWSConnection(ws, req))
+wss.on('connection', (ws, req) => {
+    const room = (req.url ?? '/').slice(1).split('?')[0]
+    const remoteAddress = req.socket.remoteAddress ?? 'unknown'
+    log('info', 'websocket.connected', { room, remoteAddress })
+    ws.on('close', (code, reason) => {
+        log('info', 'websocket.disconnected', {
+            room,
+            remoteAddress,
+            code,
+            reason: reason.toString(),
+        })
+    })
+    ws.on('error', (error) => log('error', 'websocket.error', { room, remoteAddress, error }))
+
+    try {
+        setupWSConnection(ws, req)
+    } catch (error) {
+        log('error', 'websocket.setup.failed', { room, remoteAddress, error })
+        ws.close(1011, 'connection setup failed')
+    }
+})
 
 server.on('upgrade', (req, socket, head) => {
     const room = (req.url ?? '/').slice(1).split('?')[0]
     if(!ROOM_PATTERN.test(room)) {
+        log('warn', 'websocket.upgrade.rejected', {
+            room,
+            remoteAddress: req.socket.remoteAddress ?? 'unknown',
+            reason: 'invalid_room_name',
+        })
         socket.write('HTTP/1.1 400 Bad Request\r\n\r\n')
         socket.destroy()
         return
@@ -29,30 +56,51 @@ server.on('upgrade', (req, socket, head) => {
     wss.handleUpgrade(req, socket, head, (ws) =>  wss.emit('connection', ws, req))
 })
 
+server.on('error', (error) => {
+    log('error', 'http.server.error', { error })
+    process.exitCode = 1
+})
+wss.on('error', (error) => log('error', 'websocket.server.error', { error }))
+
 let shuttingDown = false
 async function shutdown(signal: string): Promise<void> {
     if(shuttingDown) return
     shuttingDown = true
-    console.log(`${signal}: flushing boards and exiting`)
+    log('info', 'server.shutdown.started', {
+        signal,
+        connectedClients: wss.clients.size,
+    })
     const hardStop = setTimeout(() => process.exit(1), 8000)
     server.close()
     wss.clients.forEach((c) => c.close(1001, 'server restarting'))
     try {
         await flushAll()
+    } catch (error) {
+        process.exitCode = 1
+        log('error', 'server.shutdown.flush_failed', { error })
+    }
+    try {
         await closeDb()
+    } catch (error) {
+        process.exitCode = 1
+        log('error', 'server.shutdown.database_close_failed', { error })
     } finally {
         clearTimeout(hardStop)
     }
-    console.log('flushed, bye')
-    process.exit(0)
+    log('info', 'server.shutdown.completed', { exitCode: process.exitCode ?? 0 })
+    process.exit(process.exitCode ?? 0)
 }
 
+process.on('SIGINT', () => { void shutdown('SIGINT') })
+process.on('SIGTERM', () => { void shutdown('SIGTERM') })
+
 async function main(): Promise<void> {
+    log('info', 'server.starting', { host, port })
     await ensureSchema()
-    server.listen(port, host, () => console.log(`running at '${host}' on port ${port}`))
+    server.listen(port, host, () => log('info', 'server.listening', { host, port }))
 }
 
 main().catch((err) => {
-    console.error(err)
+    log('error', 'server.startup.failed', { error: err })
     process.exit(1)
 })

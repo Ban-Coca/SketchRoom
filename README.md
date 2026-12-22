@@ -36,7 +36,7 @@ sketchroom/
   sync/   Yjs sync server (live document and cursor relay)
 ```
 
-Right now only `web` has code. `api` and `sync` are placeholders.
+`web` contains the whiteboard UI, and `sync` runs the Yjs WebSocket server. `api` remains a placeholder.
 
 ## Getting started
 
@@ -54,6 +54,8 @@ npm run dev
 Then open the URL that Vite prints, usually http://localhost:5173.
 
 The PostgreSQL service listens on port 5432 and persists data in a Docker volume.
+
+The sync service writes structured JSON logs at `info` level by default. Set `LOG_LEVEL=debug` to include detailed update and persistence tracing; supported levels are `debug`, `info`, `warn`, and `error`.
 
 ## Out of scope for v1
 
