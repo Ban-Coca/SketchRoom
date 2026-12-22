@@ -10,6 +10,9 @@ import type { Shape as ShapeType } from "../state/type";
 import { getToolForShortcut } from "../state/toolShortcuts";
 import ZoomControls from "./ZoomControls";
 import type { BoardDoc } from "../state/board/boardDoc";
+import { useCursorPublisher } from "../state/presence";
+import type { Awareness } from "../state/presence";
+import RemoteCursors from "./RemoteCursors";
 
 const allAnchors = [
   'top-left', 'top-center', 'top-right',
@@ -27,6 +30,7 @@ interface CanvasProps {
     undo: () => void
     redo: () => void
     board: BoardDoc
+    awareness: Awareness
 }
 
 interface Draft {
@@ -46,7 +50,8 @@ export default function Canvas({
     state,
     undo,
     redo,
-    board
+    board,
+    awareness
 }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const surfaceRef = useRef<HTMLDivElement | null>(null)
@@ -65,6 +70,7 @@ export default function Canvas({
     const clipboardRef = useRef<{ shape: ShapeType, pasteCount: number } | null>(null)
     const scaleBy = 1.05
     const selectedShape = selectedId ? state.shapes[selectedId] : undefined
+    const cursor = useCursorPublisher(awareness)
 
     const updateCursor = useCallback((target?: Konva.Node) => {
         const stage = stageRef.current
@@ -352,9 +358,10 @@ export default function Canvas({
 
     function handleMouseMove(e: KonvaEventObject<MouseEvent>) {
         updateCursor(e.target)
-        if (!draft && !lineDraft) return
         const pos = e.target.getStage()?.getRelativePointerPosition()
         if (!pos) return
+        cursor.move(pos)
+        if (!draft && !lineDraft) return
 
         if (draft && (tool === 'rect' || tool === 'ellipse' || tool === 'triangle' || tool === 'diamond')) {
             setDraft({
@@ -379,7 +386,6 @@ export default function Canvas({
                 points: [...lineDraft.points, pos.x - lineDraft.x, pos.y - lineDraft.y],
             })
         }
-        
     }
 
     function handleMouseUp() {
@@ -489,6 +495,7 @@ export default function Canvas({
                 onMouseLeave={() => {
                     const stage = stageRef.current
                     if (stage && !stage.isDragging()) stage.container().style.cursor = 'default'
+                    cursor.hide()
                 }}
                 onDragStart={() => updateCursor(stageRef.current ?? undefined)}
                 onDragMove={handleViewDragMove}
@@ -607,6 +614,7 @@ export default function Canvas({
                     }
                 />
                 </Layer>
+                <RemoteCursors awareness={awareness} scale={view.scale}/>
             </Stage>
             <ZoomControls
                 zoom={view.scale}
