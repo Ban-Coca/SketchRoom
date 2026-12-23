@@ -4,24 +4,6 @@ import { log } from './logger'
 const pool = new Pool({ connectionString: process.env.DATABASE_URL })
 pool.on('error', (error) => log('error', 'db.pool.error', { error }))
 
-export async function ensureSchema(): Promise<void> {
-    const startedAt = Date.now()
-    log('info', 'db.schema.ensure.started')
-    try {
-        await pool.query(`
-            CREATE TABLE IF NOT EXISTS board_snapshots (
-                board_id    text PRIMARY KEY,
-                ydoc_state  bytea NOT NULL,
-                updated_at  timestamptz NOT NULL DEFAULT now()
-            )
-        `)
-        log('info', 'db.schema.ensure.completed', { durationMs: Date.now() - startedAt })
-    } catch (error) {
-        log('error', 'db.schema.ensure.failed', { durationMs: Date.now() - startedAt, error })
-        throw error
-    }
-}
-
 export async function loadSnapshot(boardId: string): Promise<Uint8Array | null> {
     const startedAt = Date.now()
     try {
