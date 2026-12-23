@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as Y from 'yjs'
-import { ensureSchema, loadSnapshot, saveSnapshot, closeDb } from '../src/db'
+import { loadSnapshot, saveSnapshot, closeDb } from '../src/db'
 
 const ROOM = 'snapshot-check-room'
 
@@ -17,7 +17,6 @@ function makeDoc() {
 }
 
 async function main() {
-    await ensureSchema()
 
     assert.equal(await loadSnapshot('does-not-exist'), null)
 

@@ -1,7 +1,7 @@
 import http from 'node:http'
 import { WebSocketServer } from 'ws'
 import { setupWSConnection, setPersistence } from 'y-websocket/bin/utils'
-import { ensureSchema, closeDb } from './db'
+import { closeDb } from './db'
 import { bindState, writeState, flushAll } from './persistence'
 import { log } from './logger'
 
@@ -96,7 +96,6 @@ process.on('SIGTERM', () => { void shutdown('SIGTERM') })
 
 async function main(): Promise<void> {
     log('info', 'server.starting', { host, port })
-    await ensureSchema()
     server.listen(port, host, () => log('info', 'server.listening', { host, port }))
 }
 
