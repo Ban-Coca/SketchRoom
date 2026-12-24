@@ -11,6 +11,14 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+app:
+  web-origin: ${WEB_ORIGIN:http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: 4h
+  cookie:
+    name: sketchroom_token
+    secure: ${COOKIE_SECURE:false}
 
 management:
   endpoints:
