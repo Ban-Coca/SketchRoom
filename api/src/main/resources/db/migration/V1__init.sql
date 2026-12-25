@@ -18,17 +18,17 @@ CREATE TABLE boards (
 CREATE TABLE board_members (
                                board_id  uuid NOT NULL REFERENCES boards (id) ON DELETE CASCADE,
                                user_id   uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-                               role      text NOT NULL CHECK (role IN ('owner', 'editor', 'viewer')),
+                               role      text NOT NULL CHECK (role IN ('OWNER', 'EDITOR', 'VIEWER')),
                                joined_at timestamptz NOT NULL DEFAULT now(),
                                PRIMARY KEY (board_id, user_id)
 );
 CREATE INDEX board_members_user_idx ON board_members (user_id);
-CREATE UNIQUE INDEX board_members_one_owner_idx ON board_members (board_id) WHERE role = 'owner';
+CREATE UNIQUE INDEX board_members_one_owner_idx ON board_members (board_id) WHERE role = 'OWNER';
 
 CREATE TABLE share_links (
                              id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
                              board_id   uuid NOT NULL REFERENCES boards (id) ON DELETE CASCADE,
-                             role       text NOT NULL CHECK (role IN ('editor', 'viewer')),
+                             role       text NOT NULL CHECK (role IN ('EDITOR', 'VIEWER')),
                              token      text NOT NULL UNIQUE,
                              expires_at timestamptz
 );
