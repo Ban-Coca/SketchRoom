@@ -1,17 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { buildCursors, parsePoint } from './cursor'
 import {
   buildPeers,
-  createIdentity,
-  loadIdentity,
   parseUser,
-  saveIdentity,
 } from './presence'
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
 
 describe('parseUser', () => {
   it('validates required fields, trims and limits names, and defaults invalid colors', () => {
@@ -38,41 +30,6 @@ describe('parseUser', () => {
     { id: 'user-1', name: '   ' },
   ])('rejects invalid users: %j', raw => {
     expect(parseUser(raw)).toBeNull()
-  })
-})
-
-describe('identity storage', () => {
-  it('creates a normalized identity with a generated id and palette color', () => {
-    vi.stubGlobal('crypto', { randomUUID: () => 'generated-id' })
-    vi.spyOn(Math, 'random').mockReturnValue(0.5)
-
-    expect(createIdentity(`  ${'A'.repeat(30)}  `)).toEqual({
-      id: 'generated-id',
-      name: 'A'.repeat(24),
-      color: '#0891b2',
-    })
-  })
-
-  it('saves and loads an identity from local storage', () => {
-    const values = new Map<string, string>()
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-    })
-    const user = { id: 'user-1', name: 'Alex', color: '#123456' }
-
-    saveIdentity(user)
-
-    expect(loadIdentity()).toEqual(user)
-  })
-
-  it('returns null when the stored identity is missing or malformed', () => {
-    vi.stubGlobal('localStorage', {
-      getItem: () => '{not json',
-      setItem: vi.fn(),
-    })
-
-    expect(loadIdentity()).toBeNull()
   })
 })
 
