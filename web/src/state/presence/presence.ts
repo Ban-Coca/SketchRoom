@@ -14,7 +14,6 @@ export interface Peer extends UserInfo {
 
 const MAX_NAME = 24;
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const KEY = "sketchroom-identity";
 const PALETTE = [
   "#ef4444",
   "#f97316",
@@ -39,29 +38,10 @@ export function parseUser(raw: unknown): UserInfo | null {
   return { id: u.id, name, color };
 }
 
-export function createIdentity(name: string): UserInfo {
-  return {
-    id: crypto.randomUUID(),
-    name: name.trim().slice(0, MAX_NAME),
-    color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-  };
-}
-
-export function loadIdentity(): UserInfo | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? parseUser(JSON.parse(raw)) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveIdentity(user: UserInfo): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(user));
-  } catch {
-    /*  */
-  }
+export function colorFor(id: string): string {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return PALETTE[h % PALETTE.length]
 }
 
 export function buildPeers(
