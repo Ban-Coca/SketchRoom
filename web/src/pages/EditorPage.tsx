@@ -46,7 +46,20 @@ const sidebarNavItems: SidebarNavItem[] = [
   },
 ]
 
-export function BoardApp({ identity }: { identity: UserInfo }) {
+type BoardAppProps = {
+  identity: UserInfo
+  boardId: string
+  title: string
+}
+
+type EditorProps = {
+  board: BoardDoc
+  provider: WebsocketProvider
+  identity: UserInfo
+  title: string
+}
+
+export function BoardApp({ identity, boardId, title }: BoardAppProps) {
   const [board] = useState(() => createBoardDoc())
   const [link, setLink] = useState<BoardLink | null>(null)
 
@@ -56,7 +69,7 @@ export function BoardApp({ identity }: { identity: UserInfo }) {
 
   useEffect(() => {
     let cancelled = false
-    const l = connectBoard(board)
+    const l = connectBoard(board, boardId, identity.id)
 
     Promise.race([
       l.persistence.whenSynced,
@@ -71,13 +84,13 @@ export function BoardApp({ identity }: { identity: UserInfo }) {
       setLink(null)
     }
 
-  }, [board])
+  }, [board, identity, boardId])
 
   if (!link) return <div className="loading">Loading board…</div>
-  return <Editor board={board} provider={link.provider} identity={identity} />
+  return <Editor board={board} provider={link.provider} identity={identity} title={title} />
 }
 
-function Editor({ board, provider, identity }: { board: BoardDoc, provider: WebsocketProvider, identity: UserInfo }) {
+function Editor({ board, provider, identity, title }: EditorProps) {
   const { logout } = useAuth()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem('sketchroom-sidebar-collapsed') === 'true',
@@ -109,7 +122,7 @@ function Editor({ board, provider, identity }: { board: BoardDoc, provider: Webs
   return (
     <div className="editor-shell">
       <header className="topbar">
-        <span className="board-name">Untitled board</span>
+        <span className="board-name">{title}</span>
         <span className="topbar-spacer" />
         <ConnectionIndicator state={connection}/>
         <OnlineList peers={peers} />
