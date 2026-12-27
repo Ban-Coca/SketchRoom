@@ -7,7 +7,7 @@ import { log } from './logger'
 
 const host = process.env.HOST ?? 'localhost'
 const port = Number(process.env.PORT ?? 1234)
-const ROOM_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
+const ROOM_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 setPersistence({ bindState, writeState, provider: null})
 
