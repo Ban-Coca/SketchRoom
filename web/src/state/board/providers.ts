@@ -11,9 +11,11 @@ export interface BoardLink {
     destroy: () => void
 }
 
-export function connectBoard(b: BoardDoc, room = ROOM): BoardLink {
-    const persistence = new IndexeddbPersistence(room, b.doc)
-    const provider = new WebsocketProvider(SYNC_URL, room, b.doc)
+export const storageName = (userId: string, boardId: string) => `sketchroom:${userId}:${boardId}`
+
+export function connectBoard(b: BoardDoc, boardId: string, userId: string): BoardLink {
+    const persistence = new IndexeddbPersistence(storageName(userId, boardId), b.doc)
+    const provider = new WebsocketProvider(SYNC_URL, boardId, b.doc)
 
     return {
         provider,
