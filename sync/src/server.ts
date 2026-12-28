@@ -4,7 +4,10 @@ import { setupWSConnection, setPersistence } from 'y-websocket/bin/utils'
 import { closeDb } from './db'
 import { bindState, writeState, flushAll } from './persistence'
 import { log } from './logger'
+import type { Duplex } from 'stream'
+import { readCookie } from './cookies'
 
+const WEB_ORIGIN = process.env.WEB_ORIGIN ?? 'http://localhost:5173'
 const host = process.env.HOST ?? 'localhost'
 const port = Number(process.env.PORT ?? 1234)
 const ROOM_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -18,6 +21,12 @@ const server = http.createServer((req, res) => {
 })
 
 const wss = new WebSocketServer({ noServer: true})
+
+function reject(socket: Duplex, status: string) {
+  socket.write(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
+  socket.destroy()
+}
+
 wss.on('connection', (ws, req) => {
     const room = (req.url ?? '/').slice(1).split('?')[0]
     const remoteAddress = req.socket.remoteAddress ?? 'unknown'
@@ -41,6 +50,10 @@ wss.on('connection', (ws, req) => {
 })
 
 server.on('upgrade', (req, socket, head) => {
+    socket.on('error', () => socket.destroy())
+    
+    if(req.headers.origin !== WEB_ORIGIN) return reject(socket, '403 Forbidden')
+
     const room = (req.url ?? '/').slice(1).split('?')[0]
     if(!ROOM_PATTERN.test(room)) {
         log('warn', 'websocket.upgrade.rejected', {
@@ -48,12 +61,15 @@ server.on('upgrade', (req, socket, head) => {
             remoteAddress: req.socket.remoteAddress ?? 'unknown',
             reason: 'invalid_room_name',
         })
-        socket.write('HTTP/1.1 400 Bad Request\r\n\r\n')
-        socket.destroy()
-        return
+        return reject(socket, '400 Bad Request')
     }
-
-    wss.handleUpgrade(req, socket, head, (ws) =>  wss.emit('connection', ws, req))
+    const token = readCookie(req.headers.cookie, 'sketchroom_token')
+    
+    wss.handleUpgrade(req, socket, head, (ws) =>  {
+        ws.on('error', console.error)
+        if(!token) return ws.close(4401, 'Not signed in')
+        setupWSConnection(ws, req, { docName: room})
+    })
 })
 
 server.on('error', (error) => {
