@@ -19,9 +19,11 @@ app:
   cookie:
     name: sketchroom_token
     secure: ${COOKIE_SECURE:false}
-
 management:
   endpoints:
     web:
       exposure:
         include: health
+logging:
+  pattern:
+    level: "%5p [%X{requestId}]"
