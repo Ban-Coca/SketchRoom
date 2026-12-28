@@ -1,6 +1,6 @@
 import { WebSocket} from 'ws'
 
-const url = 'ws://localhost:1234/00000000-0000-0000-0000-000000000000'
+const url = 'ws://localhost:1234/b68cf227-640c-415b-a0d1-6d963eb21e68'
 const good = 'http://localhost:5173'
 
 function attempt(label, options) {
@@ -14,3 +14,4 @@ function attempt(label, options) {
 attempt('wrong origin:', { origin: 'http://evil.test' })
 attempt('no cookie:', { origin: good })
 attempt('fake cookie:', { origin: good, headers: { Cookie: 'sketchroom_token=fake' } })
+attempt('real cookie:', { origin: good, headers: { Cookie: `sketchroom_token=${process.env.TOKEN}` } }) 
