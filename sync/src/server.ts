@@ -8,6 +8,7 @@ import type { Duplex } from 'stream'
 import { readCookie } from './cookies'
 import { Access, getAccess, type Role } from './auth'
 import type { WebSocket } from 'ws'
+import { makeReadOnly } from './readOnly'
 
 const ROOM_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const WEB_ORIGIN = process.env.WEB_ORIGIN ?? 'http://localhost:5173'
@@ -46,28 +47,6 @@ function watchAccess(ws: WebSocket, room: string, token: string, role: Role) {
   ws.on('close', () => clearInterval(timer))
 }
 
-// wss.on('connection', (ws, req) => {
-//     const room = (req.url ?? '/').slice(1).split('?')[0]
-//     const remoteAddress = req.socket.remoteAddress ?? 'unknown'
-//     log('info', 'websocket.connected', { room, remoteAddress })
-//     ws.on('close', (code, reason) => {
-//         log('info', 'websocket.disconnected', {
-//             room,
-//             remoteAddress,
-//             code,
-//             reason: reason.toString(),
-//         })
-//     })
-//     ws.on('error', (error) => log('error', 'websocket.error', { room, remoteAddress, error }))
-
-//     try {
-//         setupWSConnection(ws, req)
-//     } catch (error) {
-//         log('error', 'websocket.setup.failed', { room, remoteAddress, error })
-//         ws.close(1011, 'connection setup failed')
-//     }
-// })
-
 server.on('upgrade', async (req, socket, head) => {
     socket.on('error', () => socket.destroy())
 
@@ -95,6 +74,7 @@ server.on('upgrade', async (req, socket, head) => {
 
         try {
             watchAccess(ws, room, token!, access.role)
+            if (access.role !== 'OWNER' && access.role !== 'EDITOR') makeReadOnly(ws)
             setupWSConnection(ws, req, { docName: room })
         } catch (error) {
             log('error', 'websocket.setup.failed', { room, remoteAddress, error })
