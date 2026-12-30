@@ -72,3 +72,5 @@ export interface ViewState {
 }
 
 export type Tool = 'select' | 'rect' | 'text' | 'ellipse' | 'triangle' | 'diamond' | 'arrow' | 'freedraw' | 'sticky'
+
+export type Role = 'OWNER' | 'EDITOR' | 'VIEWER'

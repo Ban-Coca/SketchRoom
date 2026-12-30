@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import '../App.css'
@@ -12,7 +12,7 @@ import {
   useUndoState,
 } from '../state/board'
 import type { BoardDoc, BoardLink } from '../state/board'
-import type { Tool } from '../state/type'
+import type { Role, Tool } from '../state/type'
 import {
   usePublishIdentity,
   usePresence,
@@ -24,6 +24,7 @@ import ConnectionIndicator from '../components/ConnectionIndicator'
 import OnlineList from '../components/OnlineList'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/button'
+import { getBoard } from '@/api/boards'
 
 type SidebarNavItem = {
   label: string
@@ -50,6 +51,7 @@ type BoardAppProps = {
   identity: UserInfo
   boardId: string
   title: string
+  role: Role
 }
 
 type EditorProps = {
@@ -57,11 +59,27 @@ type EditorProps = {
   provider: WebsocketProvider
   identity: UserInfo
   title: string
+  canEdit: boolean
 }
 
-export function BoardApp({ identity, boardId, title }: BoardAppProps) {
+export function BoardApp({ identity, boardId, title, role }: BoardAppProps) {
   const [board] = useState(() => createBoardDoc())
   const [link, setLink] = useState<BoardLink | null>(null)
+  const [currentRole, setCurrentRole] = useState(role)
+  const canEdit = currentRole !== 'VIEWER'
+  const { logout } = useAuth()
+  const [noAccess, setNoAccess] = useState(false)
+
+  const onSignedOut = useCallback(() => { void logout() }, [logout])
+  const onNoAccess = useCallback(() => setNoAccess(true), [])
+  const onRoleChanged = useCallback(() => {
+    getBoard(boardId)
+      .then((updatedBoard) => {
+        setCurrentRole(updatedBoard.role)
+        setNoAccess(false)
+      })
+      .catch(() => setNoAccess(true))
+  }, [boardId])
 
   useEffect(() => {
     if (import.meta.env.DEV) Object.assign(window, { board, boardApi })
@@ -69,10 +87,10 @@ export function BoardApp({ identity, boardId, title }: BoardAppProps) {
 
   useEffect(() => {
     let cancelled = false
-    const l = connectBoard(board, boardId, identity.id)
+    const l = connectBoard(board, boardId, identity.id, canEdit)
 
     Promise.race([
-      l.persistence.whenSynced,
+      l.persistence?.whenSynced,
       new Promise((resolve) => setTimeout(resolve, 3000))
     ]).then(() => {
       if(!cancelled) setLink(l)
@@ -84,13 +102,34 @@ export function BoardApp({ identity, boardId, title }: BoardAppProps) {
       setLink(null)
     }
 
-  }, [board, identity, boardId])
+  }, [board, identity, boardId, canEdit])
 
+  useEffect(() => {
+    if (!link) return
+    const { provider } = link
+
+    const onClosed = ({ code }: { code: number }) => {
+      if (code === 4401) onSignedOut()
+      if (code === 4404) onNoAccess()
+    }
+    const onDropped = (event: CloseEvent | null) => {
+      if (event?.code === 1012) onRoleChanged()
+    }
+
+    provider.on('closed', onClosed)
+    provider.on('connection-close', onDropped)
+    return () => {
+      provider.off('closed', onClosed)
+      provider.off('connection-close', onDropped)
+    }
+  }, [link, onSignedOut, onNoAccess, onRoleChanged])
+
+  if (noAccess) return <div className="loading">Board unavailable</div>
   if (!link) return <div className="loading">Loading board…</div>
-  return <Editor board={board} provider={link.provider} identity={identity} title={title} />
+  return <Editor board={board} provider={link.provider} identity={identity} title={title} canEdit={canEdit} />
 }
 
-function Editor({ board, provider, identity, title }: EditorProps) {
+function Editor({ board, provider, identity, title, canEdit }: EditorProps) {
   const { logout } = useAuth()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem('sketchroom-sidebar-collapsed') === 'true',
@@ -115,14 +154,26 @@ function Editor({ board, provider, identity, title }: EditorProps) {
   }, [state, selectedId])
 
   function handleToolChange(nextTool: Tool) {
+    if (!canEdit && nextTool !== 'select') return
     setTool(nextTool)
     if (nextTool !== 'select') setSelectedId(null)
   }
+
+  function handleUndo() {
+    if (canEdit) board.undoManager.undo()
+  }
+
+  function handleRedo() {
+    if (canEdit) board.undoManager.redo()
+  }
+
+  const activeTool = canEdit ? tool : 'select'
 
   return (
     <div className="editor-shell">
       <header className="topbar">
         <span className="board-name">{title}</span>
+        {!canEdit && <span className="viewer-badge">Viewer</span>}
         <span className="topbar-spacer" />
         <ConnectionIndicator state={connection}/>
         <OnlineList peers={peers} />
@@ -189,23 +240,25 @@ function Editor({ board, provider, identity, title }: EditorProps) {
           </div>
         </aside>
         <Toolbar
-          tool={tool}
+          tool={activeTool}
+          canEdit={canEdit}
           onToolChange={handleToolChange}
-          onUndo={() => board.undoManager.undo()}
-          onRedo={() => board.undoManager.redo()}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
           canUndo={canUndo}
           canRedo={canRedo}
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
           <Canvas
             board={board}
-            tool={tool}
+            canEdit={canEdit}
+            tool={activeTool}
             onToolChange={handleToolChange}
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}
             state={state}
-            undo={() => board.undoManager.undo()}
-            redo={() => board.undoManager.redo()}
+            undo={handleUndo}
+            redo={handleRedo}
             awareness={awareness}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>

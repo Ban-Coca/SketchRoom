@@ -16,6 +16,7 @@ import { getShortcutForTool } from '../state/toolShortcuts'
 
 interface ToolbarProps {
   tool: Tool
+  canEdit: boolean
   onToolChange: (tool: Tool) => void
   onUndo: () => void
   onRedo: () => void
@@ -47,18 +48,22 @@ const toolbarItems: ToolbarItem[] = [
 
 const groups: ToolbarItem['group'][] = ['selection', 'shapes', 'text', 'history']
 
-function Toolbar({ tool, onToolChange, onUndo, onRedo, canUndo, canRedo }: ToolbarProps) {
+function Toolbar({ tool, canEdit, onToolChange, onUndo, onRedo, canUndo, canRedo }: ToolbarProps) {
   return (
     <nav className="toolbar" aria-label="Canvas tools">
       {groups.map((group) => (
         <div className="toolbar-group" key={group}>
           {toolbarItems
-            .filter((item) => item.group === group)
+            .filter((item) => item.group === group && (canEdit || item.id === 'select'))
             .map((item) => {
               const Icon = item.icon
               const isHistoryAction = item.id === 'undo' || item.id === 'redo'
               const isActive = !isHistoryAction && tool === item.id
-              const isDisabled = item.id === 'undo' ? !canUndo : item.id === 'redo' ? !canRedo : false
+              const isDisabled = item.id === 'undo'
+                ? !canEdit || !canUndo
+                : item.id === 'redo'
+                  ? !canEdit || !canRedo
+                  : false
               const shortcut = item.id === 'undo' || item.id === 'redo' ? undefined : getShortcutForTool(item.id)
               const tooltip = shortcut ? `${item.label} (${shortcut.toUpperCase()})` : item.label
 

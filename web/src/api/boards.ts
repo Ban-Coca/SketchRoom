@@ -1,9 +1,10 @@
+import type { Role } from "@/state/type";
 import { api } from "./client";
 
 export interface Board {
     id: string
     title: string
-    role: 'VIEWER' | 'EDITOR' | 'OWNER'
+    role: Role
     updatedAt: string
 }
 
