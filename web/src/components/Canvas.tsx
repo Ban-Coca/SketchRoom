@@ -22,6 +22,7 @@ const allAnchors = [
 const textAnchors = ['middle-left', 'middle-right']
 
 interface CanvasProps {
+    canEdit: boolean
     tool: Tool
     onToolChange: (tool: Tool) => void 
     selectedId: string | null
@@ -43,6 +44,7 @@ interface Draft {
 }
 
 export default function Canvas({
+    canEdit,
     tool,
     onToolChange,
     selectedId,
@@ -115,16 +117,17 @@ export default function Canvas({
 
     useEffect(() => {
         const tr = trRef.current
-        if (!tr) return
+        if (!tr || !canEdit) return
 
         const node = selectedId && selectedId !== editingId ? tr.getStage()?.findOne('#' + selectedId) : undefined
 
         tr.nodes(node ? [node] : [])
         tr.getLayer()?.batchDraw()
-    }, [selectedId, editingId, state])
+    }, [canEdit, selectedId, editingId, state])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
+            if (!canEdit) return
             if (e.key !== 'Delete' && e.key !== 'Backspace') return
             if(!selectedId || editingId) return
 
@@ -142,10 +145,11 @@ export default function Canvas({
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
 
-    }, [selectedId, state, editingId, onSelectedIdChange, board])
+    }, [canEdit, selectedId, state, editingId, onSelectedIdChange, board])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
+            if (!canEdit) return
             const mod = e.ctrlKey || e.metaKey
 
             if(!mod) return
@@ -202,10 +206,11 @@ export default function Canvas({
 
         window.addEventListener('keydown', handleKeyDown)
         return () =>  window.removeEventListener('keydown', handleKeyDown)
-    }, [selectedId, state, onSelectedIdChange, undo, redo, editingId, draft, lineDraft, board])
+    }, [canEdit, selectedId, state, onSelectedIdChange, undo, redo, editingId, draft, lineDraft, board])
 
     useEffect(() => {
         function handleKeyDown(e: KeyboardEvent) {
+            if (!canEdit) return
             if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || editingId || draft || lineDraft) return
 
             const target = e.target as HTMLElement
@@ -220,7 +225,7 @@ export default function Canvas({
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [onToolChange, editingId, draft, lineDraft])
+    }, [canEdit, onToolChange, editingId, draft, lineDraft])
 
     const handleWheel = function(e: Konva.KonvaEventObject<WheelEvent>) {
         e.evt.preventDefault();
@@ -286,6 +291,7 @@ export default function Canvas({
     }
 
     const handleShapeMove = function(id: string, x: number, y: number) {
+        if (!canEdit) return
         const shape = state.shapes[id]
         if (!shape || (shape.x === x && shape.y === y)) return
 
@@ -293,6 +299,7 @@ export default function Canvas({
     };
 
     function handleTextChange(id: string, text: string) {
+        if (!canEdit) return
         const shape = state.shapes[id]
         if (!shape || (shape.type !== 'text' && shape.type !== 'sticky')) return
 
@@ -300,6 +307,7 @@ export default function Canvas({
     }
 
     function handleStartEdit(id: string) {
+        if (!canEdit) return
         if (!state.shapes[id]) return
         setEditingId(id)
     }
@@ -311,6 +319,8 @@ export default function Canvas({
         if (tool === 'select' && e.target === e.target.getStage()) {
             onSelectedIdChange(null)
         }
+
+        if (!canEdit) return
 
         if(tool === 'rect' || tool === 'ellipse' || tool === 'triangle' || tool === 'diamond') {
             setDraft({ startX: pos.x, startY: pos.y, x: pos.x, y: pos.y, width:0, height: 0})
@@ -361,6 +371,7 @@ export default function Canvas({
         const pos = e.target.getStage()?.getRelativePointerPosition()
         if (!pos) return
         cursor.move(pos)
+        if (!canEdit) return
         if (!draft && !lineDraft) return
 
         if (draft && (tool === 'rect' || tool === 'ellipse' || tool === 'triangle' || tool === 'diamond')) {
@@ -389,6 +400,11 @@ export default function Canvas({
     }
 
     function handleMouseUp() {
+        if (!canEdit) {
+            setDraft(null)
+            setLineDraft(null)
+            return
+        }
         if (!draft) {
             if (!lineDraft) return
 
@@ -473,6 +489,7 @@ export default function Canvas({
     }
 
     function handleResize(id: string, changes: Partial<ShapeType>) {
+        if (!canEdit) return
         if (!state.shapes[id]) return
         updateShape(board, id, changes)
     }
@@ -591,8 +608,8 @@ export default function Canvas({
                     <ShapeRenderer
                         key={id}
                         shape={state.shapes[id]}
-                        draggable={tool === 'select'}
-                        isEditing={editingId === id}
+                        draggable={canEdit && tool === 'select'}
+                        isEditing={canEdit && editingId === id}
                         onMove={handleShapeMove}
                         onStartEdit={handleStartEdit}
                         onStopEdit={() => setEditingId(null)}
@@ -604,7 +621,7 @@ export default function Canvas({
                     />
                 ))}
 
-                <Transformer
+                {canEdit && <Transformer
                     ref={trRef}
                     rotateEnabled={false}
                     keepRatio={false}
@@ -612,7 +629,7 @@ export default function Canvas({
                     boundBoxFunc={(oldBox, newBox) => 
                         newBox.width < 10 || newBox.height < 10 ? oldBox : newBox
                     }
-                />
+                />}
                 </Layer>
                 <RemoteCursors awareness={awareness} scale={view.scale}/>
             </Stage>

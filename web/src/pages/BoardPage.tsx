@@ -57,5 +57,5 @@ function BoardLoader({ boardId }: { boardId: string }) {
     )
   }
   if (!identity) return null
-  return <BoardApp identity={identity} boardId={result.id} title={result.title} />
+  return <BoardApp key={`${result.id}:${result.role}`} identity={identity} boardId={result.id} title={result.title} role={result.role} />
 }
