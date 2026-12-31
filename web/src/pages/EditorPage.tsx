@@ -26,7 +26,7 @@ import { ShareDialog } from '../components/ShareDialog'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/button'
 import { getBoard } from '@/api/boards'
-import FillStyleControl from '../components/FillStyleControl'
+import ShapeColorControl from '../components/ShapeColorControl'
 import type { Shape } from '../state/type'
 
 type SidebarNavItem = {
@@ -162,10 +162,15 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   const peers = usePresence(awareness, identity.id)
   const selectedShape = selectedId ? state.shapes[selectedId] : undefined
   const fillShape = selectedShape && isFillStyleShape(selectedShape) ? selectedShape : undefined
+  const strokeShape = selectedShape && isStrokeStyleShape(selectedShape) ? selectedShape : undefined
 
   const handleFillChange = useCallback((fill: string | null) => {
     if (!canEdit || !selectedId) return
     boardApi.updateShape(board, selectedId, { fill })
+  }, [board, canEdit, selectedId])
+  const handleStrokeChange = useCallback((stroke: string | null) => {
+    if (!canEdit || !selectedId || stroke === null) return
+    boardApi.updateShape(board, selectedId, { stroke })
   }, [board, canEdit, selectedId])
 
   useEffect(() => {
@@ -275,12 +280,30 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
           canRedo={canRedo}
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
-          {canEdit && fillShape && (
-            <FillStyleControl
-              key={fillShape.id}
-              value={fillShape.fill}
-              onChange={handleFillChange}
-            />
+          {canEdit && (fillShape || strokeShape) && (
+            <div className="shape-style-controls" aria-label="Shape styles">
+              {fillShape && (
+                <ShapeColorControl
+                  key={`${fillShape.id}-fill`}
+                  id="fill"
+                  label="Fill"
+                  value={fillShape.fill}
+                  defaultColor="#60a5fa"
+                  noneLabel="No fill"
+                  onChange={handleFillChange}
+                />
+              )}
+              {strokeShape && (
+                <ShapeColorControl
+                  key={`${strokeShape.id}-stroke`}
+                  id="stroke"
+                  label="Stroke"
+                  value={strokeShape.stroke ?? null}
+                  defaultColor="#3b82f6"
+                  onChange={handleStrokeChange}
+                />
+              )}
+            </div>
           )}
           <Canvas
             board={board}
@@ -307,4 +330,13 @@ function isFillStyleShape(shape: Shape): shape is Extract<Shape, { type: 'rect' 
     || shape.type === 'triangle'
     || shape.type === 'diamond'
     || shape.type === 'sticky'
+}
+
+function isStrokeStyleShape(shape: Shape): shape is Extract<Shape, { type: 'rect' | 'ellipse' | 'triangle' | 'diamond' | 'arrow' | 'freedraw' }> {
+  return shape.type === 'rect'
+    || shape.type === 'ellipse'
+    || shape.type === 'triangle'
+    || shape.type === 'diamond'
+    || shape.type === 'arrow'
+    || shape.type === 'freedraw'
 }

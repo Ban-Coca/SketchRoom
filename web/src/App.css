@@ -310,15 +310,15 @@
   display: none;
 }
 
-.fill-style-control {
+.shape-style-controls {
   position: fixed;
   z-index: 10;
   bottom: 78px;
   left: 50%;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 8px;
   transform: translateX(-50%);
   border: 1px solid #383b49;
   border-radius: 12px;
@@ -327,12 +327,24 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
 }
 
-.fill-style-label {
+.shape-color-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 2px;
+}
+
+.shape-color-control + .shape-color-control {
+  padding-left: 10px;
+  border-left: 1px solid #414452;
+}
+
+.shape-color-label {
   font-size: 12px;
   font-weight: 600;
 }
 
-.fill-style-color {
+.shape-color-input {
   width: 30px;
   height: 30px;
   padding: 2px;
@@ -342,13 +354,13 @@
   cursor: pointer;
 }
 
-.fill-style-color:focus-visible,
-.fill-style-none:focus-visible {
+.shape-color-input:focus-visible,
+.shape-color-none:focus-visible {
   outline: 2px solid #b69aff;
   outline-offset: 2px;
 }
 
-.fill-style-none {
+.shape-color-none {
   min-height: 30px;
   padding: 0 9px;
   border: 1px solid #555968;
@@ -360,8 +372,8 @@
   cursor: pointer;
 }
 
-.fill-style-none:hover,
-.fill-style-none.is-active {
+.shape-color-none:hover,
+.shape-color-none.is-active {
   border-color: #68519a;
   color: #eee7ff;
   background: #342b46;
