@@ -41,8 +41,8 @@ function ShapeRenderer ({
                     x={shape.x}
                     y={shape.y}
                     fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
-                    stroke={isSelected ? '#3b82f6' : undefined}
-                    strokeWidth={isSelected ? 2 : undefined}
+                    stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
+                    strokeWidth={shape.stroke == null && isSelected ? 2 : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                     onMouseDown={() => onSelect(shape.id)}
@@ -87,8 +87,8 @@ function ShapeRenderer ({
                     radiusX={shape.width / 2}
                     radiusY={shape.height / 2}
                     fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
-                    stroke={isSelected ? '#3b82f6' : undefined}
-                    strokeWidth={isSelected ? 2 : undefined}
+                    stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
+                    strokeWidth={shape.stroke == null && isSelected ? 2 : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(
                         shape.id,
@@ -127,8 +127,8 @@ function ShapeRenderer ({
                     points={getPolygonPoints(shape.type, shape.width, shape.height)}
                     closed
                     fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
-                    stroke={isSelected ? '#3b82f6' : undefined}
-                    strokeWidth={isSelected ? 2 : undefined}
+                    stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
+                    strokeWidth={shape.stroke == null && isSelected ? 2 : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                     onMouseDown={() => onSelect(shape.id)}

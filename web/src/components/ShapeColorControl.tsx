@@ -1,13 +1,22 @@
 import { useEffect, useRef } from 'react'
 
-interface FillStyleControlProps {
+interface ShapeColorControlProps {
+  id: 'fill' | 'stroke'
+  label: 'Fill' | 'Stroke'
   value: string | null
+  defaultColor: string
+  noneLabel?: string
   onChange: (value: string | null) => void
 }
 
-const DEFAULT_FILL = '#60a5fa'
-
-function FillStyleControl({ value, onChange }: FillStyleControlProps) {
+function ShapeColorControl({
+  id,
+  label,
+  value,
+  defaultColor,
+  noneLabel,
+  onChange,
+}: ShapeColorControlProps) {
   const colorInputRef = useRef<HTMLInputElement | null>(null)
   const pendingColorRef = useRef<string | null>(null)
   const lastCommittedColorRef = useRef<string | null>(null)
@@ -44,32 +53,34 @@ function FillStyleControl({ value, onChange }: FillStyleControlProps) {
   useEffect(() => {
     const colorInput = colorInputRef.current
     if (colorInput && pendingColorRef.current === null) {
-      colorInput.value = value ?? DEFAULT_FILL
+      colorInput.value = value ?? defaultColor
     }
-  }, [value])
+  }, [defaultColor, value])
 
   return (
-    <div className="fill-style-control" aria-label="Shape fill">
-      <label className="fill-style-label" htmlFor="shape-fill-color">Fill</label>
+    <div className="shape-color-control" aria-label={`Shape ${label.toLowerCase()}`}>
+      <label className="shape-color-label" htmlFor={`shape-${id}-color`}>{label}</label>
       <input
         ref={colorInputRef}
-        id="shape-fill-color"
-        className="fill-style-color"
+        id={`shape-${id}-color`}
+        className="shape-color-input"
         type="color"
-        defaultValue={value ?? DEFAULT_FILL}
-        aria-label="Fill color"
-        title="Fill color"
+        defaultValue={value ?? defaultColor}
+        aria-label={`${label} color`}
+        title={`${label} color`}
       />
-      <button
-        type="button"
-        className={`fill-style-none${value === null ? ' is-active' : ''}`}
-        aria-pressed={value === null}
-        onClick={() => onChange(null)}
-      >
-        No fill
-      </button>
+      {noneLabel && (
+        <button
+          type="button"
+          className={`shape-color-none${value === null ? ' is-active' : ''}`}
+          aria-pressed={value === null}
+          onClick={() => onChange(null)}
+        >
+          {noneLabel}
+        </button>
+      )}
     </div>
   )
 }
 
-export default FillStyleControl
+export default ShapeColorControl
