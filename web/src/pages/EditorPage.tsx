@@ -126,8 +126,22 @@ export function BoardApp({ identity, boardId, title, role }: BoardAppProps) {
     }
   }, [link, onSignedOut, onNoAccess, onRoleChanged])
 
-  if (noAccess) return <div className="loading">Board unavailable</div>
-  if (!link) return <div className="loading">Loading board…</div>
+  if (noAccess) {
+    return (
+      <div className="loading loading--error" role="alert">
+        <span className="status-icon" aria-hidden="true">!</span>
+        <span>Board unavailable</span>
+      </div>
+    )
+  }
+  if (!link) {
+    return (
+      <div className="loading" role="status" aria-label="Loading board">
+        <span className="status-spinner" aria-hidden="true" />
+        <span className="status-copy">Loading board…</span>
+      </div>
+    )
+  }
   return <Editor board={board} provider={link.provider} identity={identity} boardId={boardId} title={title} canEdit={canEdit} />
 }
 

@@ -76,9 +76,10 @@ export default function BoardListPage() {
           </p>
         )}
         {!boards && !error && (
-          <p className="rounded-2xl border border-[#343743] bg-[#1d202a] px-5 py-6 text-sm text-[#9da2b2]">
-            Loading…
-          </p>
+          <div className="flex min-h-24 items-center justify-center rounded-2xl border border-[#343743] bg-[#1d202a]" role="status" aria-label="Loading boards">
+            <span className="status-spinner" aria-hidden="true" />
+            <p className="ml-3 text-sm text-[#9da2b2]">Loading…</p>
+          </div>
         )}
         {boards?.length === 0 && (
           <p className="rounded-2xl border border-dashed border-[#414452] bg-[#1d202a] px-5 py-8 text-center text-sm text-[#9da2b2]">
