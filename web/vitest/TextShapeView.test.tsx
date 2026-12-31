@@ -44,7 +44,10 @@ describe('shape font colors', () => {
       onResize: vi.fn(),
     }))
 
-    expect(textMock.mock.calls[0][0].fill).toBe('#123456')
+    expect(textMock.mock.calls[0][0]).toMatchObject({
+      fill: '#123456',
+      fontSize: 16,
+    })
   })
 
   it('uses the explicit font color for sticky-note text', () => {
@@ -74,6 +77,9 @@ describe('shape font colors', () => {
       onResize: vi.fn(),
     }))
 
-    expect(textMock.mock.calls[0][0].fill).toBe('#654321')
+    expect(textMock.mock.calls[0][0]).toMatchObject({
+      fill: '#654321',
+      fontSize: 16,
+    })
   })
 })

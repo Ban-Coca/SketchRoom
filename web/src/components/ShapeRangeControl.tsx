@@ -1,16 +1,22 @@
 import { useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
 
-interface StrokeWidthControlProps {
+interface ShapeRangeControlProps {
+  id: string
+  label: string
   value: number
+  min: number
+  max: number
+  unit: string
   onCommit: (value: number) => void
 }
 
-function StrokeWidthControl({ value, onCommit }: StrokeWidthControlProps) {
+function ShapeRangeControl({ id, label, value, min, max, unit, onCommit }: ShapeRangeControlProps) {
   const [draftValue, setDraftValue] = useState(value)
   const draftValueRef = useRef(value)
   const lastCommittedValueRef = useRef(value)
 
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const nextValue = Number(event.currentTarget.value)
     draftValueRef.current = nextValue
     setDraftValue(nextValue)
@@ -25,21 +31,21 @@ function StrokeWidthControl({ value, onCommit }: StrokeWidthControlProps) {
   }
 
   return (
-    <div className="stroke-width-control">
-      <div className="stroke-width-heading">
-        <label className="stroke-width-label" htmlFor="shape-stroke-width">Stroke width</label>
-        <output className="stroke-width-value" htmlFor="shape-stroke-width">{draftValue}px</output>
+    <div className="shape-range-control">
+      <div className="shape-range-heading">
+        <label className="shape-range-label" htmlFor={`shape-${id}`}>{label}</label>
+        <output className="shape-range-value" htmlFor={`shape-${id}`}>{draftValue}{unit}</output>
       </div>
       <input
-        id="shape-stroke-width"
-        className="stroke-width-input"
+        id={`shape-${id}`}
+        className="shape-range-input"
         type="range"
-        min="1"
-        max="20"
+        min={min}
+        max={max}
         step="1"
         value={draftValue}
-        aria-label="Stroke width"
-        aria-valuetext={`${draftValue} pixels`}
+        aria-label={label}
+        aria-valuetext={`${draftValue} ${unit}`}
         onChange={handleChange}
         onPointerUp={commitDraft}
         onPointerCancel={commitDraft}
@@ -50,4 +56,4 @@ function StrokeWidthControl({ value, onCommit }: StrokeWidthControlProps) {
   )
 }
 
-export default StrokeWidthControl
+export default ShapeRangeControl
