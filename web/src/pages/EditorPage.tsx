@@ -22,6 +22,7 @@ import type { WebsocketProvider } from 'y-websocket'
 import Toolbar from '../components/Toolbar'
 import ConnectionIndicator from '../components/ConnectionIndicator'
 import OnlineList from '../components/OnlineList'
+import { ShareDialog } from '../components/ShareDialog'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/button'
 import { getBoard } from '@/api/boards'
@@ -58,6 +59,7 @@ type EditorProps = {
   board: BoardDoc
   provider: WebsocketProvider
   identity: UserInfo
+  boardId: string
   title: string
   canEdit: boolean
 }
@@ -126,10 +128,10 @@ export function BoardApp({ identity, boardId, title, role }: BoardAppProps) {
 
   if (noAccess) return <div className="loading">Board unavailable</div>
   if (!link) return <div className="loading">Loading board…</div>
-  return <Editor board={board} provider={link.provider} identity={identity} title={title} canEdit={canEdit} />
+  return <Editor board={board} provider={link.provider} identity={identity} boardId={boardId} title={title} canEdit={canEdit} />
 }
 
-function Editor({ board, provider, identity, title, canEdit }: EditorProps) {
+function Editor({ board, provider, identity, boardId, title, canEdit }: EditorProps) {
   const { logout } = useAuth()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem('sketchroom-sidebar-collapsed') === 'true',
@@ -173,6 +175,7 @@ function Editor({ board, provider, identity, title, canEdit }: EditorProps) {
     <div className="editor-shell">
       <header className="topbar">
         <span className="board-name">{title}</span>
+        {canEdit && <ShareDialog boardId={boardId} />}
         {!canEdit && <span className="viewer-badge">Viewer</span>}
         <span className="topbar-spacer" />
         <ConnectionIndicator state={connection}/>
