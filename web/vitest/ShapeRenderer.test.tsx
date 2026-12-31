@@ -97,6 +97,23 @@ describe('ShapeRenderer', () => {
     })
   })
 
+  it('renders a rectangle with no fill while preserving its transparent hit area', () => {
+    const element = ShapeRenderer({
+      ...createProps(),
+      shape: {
+        id: 'rect-no-fill',
+        type: 'rect',
+        x: 10,
+        y: 20,
+        width: 100,
+        height: 50,
+        fill: null,
+      },
+    })
+
+    expect(element?.props.fill).toBe('rgba(0, 0, 0, 0)')
+  })
+
   it('renders an ellipse using center coordinates and reports top-left drag and resize changes', () => {
     const props = { ...createProps(), isSelected: true }
     const shape = {

@@ -283,6 +283,30 @@ describe('boardDoc', () => {
     expect(toBoardState(a).shapes.r1).toEqual(rect)
   })
 
+  it('syncs and undoes a no-fill update as one local transaction', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    const origins: unknown[] = []
+    const onTransaction = (transaction: Y.Transaction) => origins.push(transaction.origin)
+    a.doc.on('afterTransaction', onTransaction)
+    updateShape(a, 'r1', { fill: null })
+    a.doc.off('afterTransaction', onTransaction)
+    sync()
+
+    expect(toBoardState(b).shapes.r1).toMatchObject({ fill: null })
+    expect(origins).toEqual([LOCAL])
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes.r1).toMatchObject({ fill: 'red' })
+
+    a.undoManager.redo()
+    sync()
+    expect(toBoardState(b).shapes.r1).toMatchObject({ fill: null })
+  })
+
   it('undoes a delete and restores the shape fields and layer position', () => {
     const { a } = twoBoards()
     const r2: Shape = { ...rect, id: 'r2', x: 20, fill: 'green' }

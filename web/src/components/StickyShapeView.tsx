@@ -80,7 +80,7 @@ function StickyShapeView({
                 <Rect
                     width={shape.width}
                     height={shape.height}
-                    fill={shape.fill}
+                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     shadowColor='black'
                     shadowBlur={8}
                     shadowOpacity={0.25}
