@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
+@EnableConfigurationProperties(AppProperties.class)
 public class ApiApplication {
 
 	public static void main(String[] args) {
