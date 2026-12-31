@@ -321,6 +321,20 @@ describe('boardDoc', () => {
     expect(toBoardState(b).shapes.r1).toEqual(rect)
   })
 
+  it('syncs and undoes a stroke width update', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    updateShape(a, 'r1', { strokeWidth: 7 })
+    sync()
+    expect(toBoardState(b).shapes.r1).toMatchObject({ strokeWidth: 7 })
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes.r1).toEqual(rect)
+  })
+
   it('undoes a delete and restores the shape fields and layer position', () => {
     const { a } = twoBoards()
     const r2: Shape = { ...rect, id: 'r2', x: 20, fill: 'green' }
