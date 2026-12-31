@@ -157,3 +157,91 @@ button {
     @apply font-sans;
   }
 }
+
+.status-screen {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  color: #e7e9f0;
+  background: #171922;
+}
+
+.status-card {
+  display: flex;
+  width: min(100%, 22rem);
+  min-height: 5.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid #343743;
+  border-radius: 1rem;
+  background: #1d202a;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 30%);
+  text-align: left;
+}
+
+.status-card--error {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  border-color: #713d48;
+  background: #211d25;
+}
+
+.status-card--error > div:not(.status-icon) {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.status-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 1.25rem;
+  border: 2px solid #414452;
+  border-top-color: #b69aff;
+  border-radius: 50%;
+  animation: status-spin 700ms linear infinite;
+}
+
+.status-copy {
+  color: #9da2b2;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.status-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #713d48;
+  border-radius: 50%;
+  color: #f0b0b4;
+  background: #3a292e;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.status-title {
+  color: #f5f6fa;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.status-description {
+  margin-top: 0.25rem;
+  color: #b4b8c5;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+@keyframes status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

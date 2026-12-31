@@ -13,5 +13,22 @@ export default function JoinPage() {
       .catch(() => setFailed(true))
   }, [token, navigate])
 
-  return <p className="p-6">{failed ? "This link couldn't be used. Ask for a new one." : 'Joining…'}</p>
+  return (
+    <main className="status-screen">
+      {failed ? (
+        <section className="status-card status-card--error" role="alert">
+          <div className="status-icon" aria-hidden="true">!</div>
+          <div>
+            <h1 className="status-title">Link unavailable</h1>
+            <p className="status-description">This link couldn't be used. Ask for a new one.</p>
+          </div>
+        </section>
+      ) : (
+        <div className="status-card" role="status" aria-label="Joining">
+          <span className="status-spinner" aria-hidden="true" />
+          <p className="status-copy">Joining…</p>
+        </div>
+      )}
+    </main>
+  )
 }

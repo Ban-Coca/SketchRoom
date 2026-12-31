@@ -27,17 +27,18 @@ function BoardLoader({ boardId }: { boardId: string }) {
 
   if (result === 'loading') {
     return (
-      <main className="flex min-h-full items-center justify-center bg-[#171922] px-4 py-10 text-[#e7e9f0]">
-        <p role="status" className="rounded-2xl border border-[#343743] bg-[#1d202a] px-5 py-4 text-sm text-[#9da2b2]">
-          Loading board…
-        </p>
+      <main className="status-screen" role="status" aria-label="Loading board">
+        <div className="status-card">
+          <span className="status-spinner" aria-hidden="true" />
+          <p className="status-copy">Loading board…</p>
+        </div>
       </main>
     )
   }
   if (result === 'missing' || result === 'error') {
     return (
       <main className="flex min-h-full items-center justify-center bg-[#171922] px-4 py-10 text-[#e7e9f0]">
-        <section className="w-full max-w-md rounded-2xl border border-[#343743] bg-[#1d202a] p-6 shadow-[0_16px_48px_rgb(0_0_0_/_0.3)]">
+        <section className="w-full max-w-md rounded-2xl border border-[#343743] bg-[#1d202a] p-6 shadow-[0_16px_48px_rgb(0_0_0/0.3)]">
           <h1 className="text-lg font-semibold tracking-tight text-[#f5f6fa]">
             {result === 'missing' ? 'Board unavailable' : "Couldn't open the board"}
           </h1>

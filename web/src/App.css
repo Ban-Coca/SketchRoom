@@ -401,6 +401,28 @@
   pointer-events: none;
 }
 
+.loading {
+  display: flex;
+  flex: 1;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #343743;
+  margin: 16px;
+  border-radius: 16px;
+  color: #9da2b2;
+  background: #1d202a;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
+  font-size: 14px;
+}
+
+.loading--error {
+  color: #f0b0b4;
+  border-color: #713d48;
+  background: #211d25;
+}
+
 .connection-indicator {
   display: inline-flex;
   align-items: center;
