@@ -9,11 +9,14 @@ export interface BoxShape extends BaseShape {
     height: number
 }
 
+export type StrokeStyle = 'solid' | 'dashed'
+
 export interface RectShape extends BoxShape {
     type: 'rect';
     fill: string | null
     stroke?: string | null
     strokeWidth?: number
+    strokeStyle?: StrokeStyle
 }
 
 export interface TextShape extends BoxShape {
@@ -28,6 +31,7 @@ export interface EllipseShape extends BoxShape {
     fill: string | null
     stroke?: string | null
     strokeWidth?: number
+    strokeStyle?: StrokeStyle
 }
 
 export interface TriangleShape extends BoxShape {
@@ -35,6 +39,7 @@ export interface TriangleShape extends BoxShape {
     fill: string | null
     stroke?: string | null
     strokeWidth?: number
+    strokeStyle?: StrokeStyle
 }
 
 export interface DiamondShape extends BoxShape {
@@ -42,6 +47,7 @@ export interface DiamondShape extends BoxShape {
     fill: string | null
     stroke?: string | null
     strokeWidth?: number
+    strokeStyle?: StrokeStyle
 }
 
 export interface StickyShape extends BoxShape {
@@ -56,6 +62,7 @@ export interface ArrowShape extends BaseShape {
     points: number[],
     stroke: string,
     strokeWidth: number
+    strokeStyle?: StrokeStyle
 }
 
 export interface FreedrawShape extends BaseShape {
@@ -63,6 +70,7 @@ export interface FreedrawShape extends BaseShape {
     points: number[],
     stroke: string,
     strokeWidth: number
+    strokeStyle?: StrokeStyle
 }
 
 export type Shape = RectShape | TextShape | EllipseShape | TriangleShape | DiamondShape | ArrowShape | FreedrawShape | StickyShape

@@ -43,6 +43,7 @@ function ShapeRenderer ({
                     fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
                     strokeWidth={shape.strokeWidth ?? (isSelected ? 2 : undefined)}
+                    dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                     onMouseDown={() => onSelect(shape.id)}
@@ -89,6 +90,7 @@ function ShapeRenderer ({
                     fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
                     strokeWidth={shape.strokeWidth ?? (isSelected ? 2 : undefined)}
+                    dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(
                         shape.id,
@@ -129,6 +131,7 @@ function ShapeRenderer ({
                     fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
                     strokeWidth={shape.strokeWidth ?? (isSelected ? 2 : undefined)}
+                    dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                     onMouseDown={() => onSelect(shape.id)}
@@ -159,6 +162,7 @@ function ShapeRenderer ({
                     fill={shape.stroke}
                     stroke={shape.stroke}
                     strokeWidth={shape.strokeWidth}
+                    dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     hitStrokeWidth={20}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
@@ -189,6 +193,7 @@ function ShapeRenderer ({
                     fill={shape.stroke}
                     stroke={shape.stroke}
                     strokeWidth={shape.strokeWidth}
+                    dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     hitStrokeWidth={20}
                     lineCap="round"
                     lineJoin="round"

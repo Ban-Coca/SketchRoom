@@ -12,7 +12,7 @@ import {
   useUndoState,
 } from '../state/board'
 import type { BoardDoc, BoardLink } from '../state/board'
-import type { Role, Tool } from '../state/type'
+import type { Role, StrokeStyle, Tool } from '../state/type'
 import {
   usePublishIdentity,
   usePresence,
@@ -28,6 +28,7 @@ import { Button } from '../components/ui/button'
 import { getBoard } from '@/api/boards'
 import ShapeColorControl from '../components/ShapeColorControl'
 import StrokeWidthControl from '../components/StrokeWidthControl'
+import StrokeStyleControl from '../components/StrokeStyleControl'
 import type { Shape } from '../state/type'
 
 type SidebarNavItem = {
@@ -177,6 +178,12 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     if (!canEdit || !selectedId) return
     boardApi.updateShape(board, selectedId, { strokeWidth })
   }, [board, canEdit, selectedId])
+  const handleStrokeStyleChange = useCallback((strokeStyle: StrokeStyle) => {
+    if (!canEdit || !selectedId) return
+    const shape = state.shapes[selectedId]
+    if (!shape || !isStrokeStyleShape(shape) || (shape.strokeStyle ?? 'solid') === strokeStyle) return
+    boardApi.updateShape(board, selectedId, { strokeStyle })
+  }, [board, canEdit, selectedId, state])
 
   useEffect(() => {
     localStorage.setItem('sketchroom-sidebar-collapsed', String(sidebarCollapsed))
@@ -313,6 +320,12 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   key={`${strokeShape.id}-width-${strokeShape.strokeWidth ?? (strokeShape.type === 'arrow' || strokeShape.type === 'freedraw' ? 3 : 2)}`}
                   value={strokeShape.strokeWidth ?? (strokeShape.type === 'arrow' || strokeShape.type === 'freedraw' ? 3 : 2)}
                   onCommit={handleStrokeWidthChange}
+                />
+              )}
+              {strokeShape && (
+                <StrokeStyleControl
+                  value={strokeShape.strokeStyle ?? 'solid'}
+                  onChange={handleStrokeStyleChange}
                 />
               )}
             </div>

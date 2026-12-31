@@ -153,6 +153,25 @@ describe('ShapeRenderer', () => {
     expect(element?.props.strokeWidth).toBe(7)
   })
 
+  it('renders a dashed closed shape', () => {
+    const element = ShapeRenderer({
+      ...createProps(),
+      shape: {
+        id: 'rect-dashed',
+        type: 'rect',
+        x: 10,
+        y: 20,
+        width: 100,
+        height: 50,
+        fill: '#ff0000',
+        stroke: '#123456',
+        strokeStyle: 'dashed',
+      },
+    })
+
+    expect(element?.props.dash).toEqual([8, 4])
+  })
+
   it('renders an ellipse using center coordinates and reports top-left drag and resize changes', () => {
     const props = { ...createProps(), isSelected: true }
     const shape = {
@@ -280,6 +299,7 @@ describe('ShapeRenderer', () => {
       points: [0, 0, 80, 40],
       stroke: '#60a5fa',
       strokeWidth: 3,
+      strokeStyle: 'dashed',
     }
 
     const element = ShapeRenderer({ ...props, shape })
@@ -292,10 +312,29 @@ describe('ShapeRenderer', () => {
       fill: '#60a5fa',
       stroke: '#60a5fa',
       strokeWidth: 3,
+      dash: [8, 4],
     })
 
     element?.props.onMouseDown()
     expect(props.onSelect).toHaveBeenCalledWith('arrow-1')
+  })
+
+  it('renders free-draw strokes with the selected dash style', () => {
+    const shape = {
+      id: 'free-dashed',
+      type: 'freedraw' as const,
+      x: 10,
+      y: 20,
+      points: [0, 0, 30, 20],
+      stroke: '#123456',
+      strokeWidth: 3,
+      strokeStyle: 'dashed' as const,
+    }
+
+    const element = ShapeRenderer({ ...createProps(), shape })
+
+    expect(element?.type).toBe(lineMock)
+    expect(element?.props.dash).toEqual([8, 4])
   })
 
   it.each([
