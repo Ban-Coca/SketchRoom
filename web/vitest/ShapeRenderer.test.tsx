@@ -258,7 +258,6 @@ describe('ShapeRenderer', () => {
     expect(element?.props).toMatchObject({
       shape,
       isEditing: true,
-      isSelected: true,
       draggable: true,
       onStartEdit: props.onStartEdit,
       onStopEdit: props.onStopEdit,

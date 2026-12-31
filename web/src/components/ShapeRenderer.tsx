@@ -69,7 +69,6 @@ function ShapeRenderer ({
                 <TextShapeView
                     shape={shape}
                     isEditing={isEditing}
-                    isSelected={isSelected}
                     draggable={draggable}
                     onStartEdit={onStartEdit}
                     onStopEdit={onStopEdit}

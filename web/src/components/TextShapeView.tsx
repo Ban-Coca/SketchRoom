@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Rect, Text } from 'react-konva'
+import { Text } from 'react-konva'
 import type Konva from 'konva'
 import type { TextShape } from '../state/type'
 import TextEditor from './TextEditor'
@@ -8,7 +8,6 @@ import type { Shape }  from '../state/type'
 interface TextShapeViewProps {
     shape: TextShape
     isEditing: boolean
-    isSelected: boolean
     draggable: boolean
     onStartEdit: (id: string) => void
     onStopEdit: () => void
@@ -21,7 +20,6 @@ interface TextShapeViewProps {
 function TextShapeView({
   shape,
   isEditing,
-  isSelected,
   draggable,
   onStartEdit,
   onStopEdit,
@@ -34,18 +32,7 @@ function TextShapeView({
 
   return (
     <>
-      {isSelected && (
-        <Rect
-          x={shape.x}
-          y={shape.y}
-          width={shape.width}
-          height={shape.height}
-          fillEnabled={false}
-          stroke="#3b82f6"
-          strokeWidth={2}
-          listening={false}
-        />
-      )}
+      {/* The canvas Transformer tracks measured text bounds; shape.height may be stale. */}
       <Text
         id={shape.id}
         ref={setNode}
