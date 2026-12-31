@@ -1,8 +1,6 @@
 package com.sketchroom.api.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.web.server.Cookie;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.Duration;
 

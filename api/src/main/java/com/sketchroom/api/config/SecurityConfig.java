@@ -4,7 +4,6 @@ import com.sketchroom.api.auth.CookieBearerTokenResolver;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,13 +25,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> {
                     csrf.spa();
-                    csrf.withObjectPostProcessor(new ObjectPostProcessor<CsrfFilter>() {
-                       @Override
-                       public <O extends CsrfFilter> O postProcess(O filter) {
-                           filter.setRequireCsrfProtectionMatcher(CsrfFilter.DEFAULT_CSRF_MATCHER);
-                           return filter;
-                       }
-                    });
+                    csrf.requireCsrfProtectionMatcher(CsrfFilter.DEFAULT_CSRF_MATCHER);
                 })
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests( auth -> auth

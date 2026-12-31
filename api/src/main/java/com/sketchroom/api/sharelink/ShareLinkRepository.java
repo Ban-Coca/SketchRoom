@@ -3,13 +3,11 @@ package com.sketchroom.api.sharelink;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Repository
 public interface ShareLinkRepository extends JpaRepository<ShareLink, UUID> {
     List<ShareLink> findByBoardId(UUID uuid);
     Optional<ShareLink> findByToken(String token);
