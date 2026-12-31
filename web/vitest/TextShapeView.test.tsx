@@ -6,9 +6,10 @@ import StickyShapeView from '../src/components/StickyShapeView'
 
 const textMock = vi.hoisted(() => vi.fn<(props: { fill?: string }) => null>(() => null))
 const groupMock = vi.hoisted(() => vi.fn((props: { children?: import('react').ReactNode }) => props.children))
+const rectMock = vi.hoisted(() => vi.fn(() => null))
 
 vi.mock('react-konva', () => ({
-  Rect: vi.fn(() => null),
+  Rect: rectMock,
   Text: textMock,
   Group: groupMock,
 }))
@@ -34,7 +35,6 @@ describe('shape font colors', () => {
         fontColor: '#123456',
       },
       isEditing: false,
-      isSelected: false,
       draggable: false,
       onStartEdit: vi.fn(),
       onStopEdit: vi.fn(),
@@ -48,6 +48,7 @@ describe('shape font colors', () => {
       fill: '#123456',
       fontSize: 16,
     })
+    expect(rectMock).not.toHaveBeenCalled()
   })
 
   it('uses the explicit font color for sticky-note text', () => {
@@ -66,7 +67,6 @@ describe('shape font colors', () => {
         fontColor: '#654321',
       },
       isEditing: false,
-      isSelected: false,
       draggable: false,
       onStartEdit: vi.fn(),
       onStopEdit: vi.fn(),
