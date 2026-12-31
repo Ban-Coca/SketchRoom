@@ -175,9 +175,9 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     <div className="editor-shell">
       <header className="topbar">
         <span className="board-name">{title}</span>
-        {canEdit && <ShareDialog boardId={boardId} />}
         {!canEdit && <span className="viewer-badge">Viewer</span>}
         <span className="topbar-spacer" />
+        {canEdit && <ShareDialog boardId={boardId} />}
         <ConnectionIndicator state={connection}/>
         <OnlineList peers={peers} />
         <span className="workspace-label">Design workspace</span>
