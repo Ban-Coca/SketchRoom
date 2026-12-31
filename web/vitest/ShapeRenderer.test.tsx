@@ -131,7 +131,26 @@ describe('ShapeRenderer', () => {
     })
 
     expect(element?.props.stroke).toBe('#123456')
-    expect(element?.props.strokeWidth).toBeUndefined()
+    expect(element?.props.strokeWidth).toBe(2)
+  })
+
+  it('renders a shape with its chosen stroke width', () => {
+    const element = ShapeRenderer({
+      ...createProps(),
+      shape: {
+        id: 'rect-stroke-width',
+        type: 'rect',
+        x: 10,
+        y: 20,
+        width: 100,
+        height: 50,
+        fill: '#ff0000',
+        stroke: '#123456',
+        strokeWidth: 7,
+      },
+    })
+
+    expect(element?.props.strokeWidth).toBe(7)
   })
 
   it('renders an ellipse using center coordinates and reports top-left drag and resize changes', () => {

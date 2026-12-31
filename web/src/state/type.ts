@@ -13,6 +13,7 @@ export interface RectShape extends BoxShape {
     type: 'rect';
     fill: string | null
     stroke?: string | null
+    strokeWidth?: number
 }
 
 export interface TextShape extends BoxShape {
@@ -26,18 +27,21 @@ export interface EllipseShape extends BoxShape {
     type: 'ellipse';
     fill: string | null
     stroke?: string | null
+    strokeWidth?: number
 }
 
 export interface TriangleShape extends BoxShape {
     type: 'triangle';
     fill: string | null
     stroke?: string | null
+    strokeWidth?: number
 }
 
 export interface DiamondShape extends BoxShape {
     type: 'diamond';
     fill: string | null
     stroke?: string | null
+    strokeWidth?: number
 }
 
 export interface StickyShape extends BoxShape {

@@ -27,6 +27,7 @@ import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/button'
 import { getBoard } from '@/api/boards'
 import ShapeColorControl from '../components/ShapeColorControl'
+import StrokeWidthControl from '../components/StrokeWidthControl'
 import type { Shape } from '../state/type'
 
 type SidebarNavItem = {
@@ -172,6 +173,10 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     if (!canEdit || !selectedId || stroke === null) return
     boardApi.updateShape(board, selectedId, { stroke })
   }, [board, canEdit, selectedId])
+  const handleStrokeWidthChange = useCallback((strokeWidth: number) => {
+    if (!canEdit || !selectedId) return
+    boardApi.updateShape(board, selectedId, { strokeWidth })
+  }, [board, canEdit, selectedId])
 
   useEffect(() => {
     localStorage.setItem('sketchroom-sidebar-collapsed', String(sidebarCollapsed))
@@ -301,6 +306,13 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   value={strokeShape.stroke ?? null}
                   defaultColor="#3b82f6"
                   onChange={handleStrokeChange}
+                />
+              )}
+              {strokeShape && (
+                <StrokeWidthControl
+                  key={`${strokeShape.id}-width-${strokeShape.strokeWidth ?? (strokeShape.type === 'arrow' || strokeShape.type === 'freedraw' ? 3 : 2)}`}
+                  value={strokeShape.strokeWidth ?? (strokeShape.type === 'arrow' || strokeShape.type === 'freedraw' ? 3 : 2)}
+                  onCommit={handleStrokeWidthChange}
                 />
               )}
             </div>
