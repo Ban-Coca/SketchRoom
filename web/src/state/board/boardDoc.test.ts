@@ -349,6 +349,49 @@ describe('boardDoc', () => {
     expect(toBoardState(b).shapes.r1).toEqual(rect)
   })
 
+  it('syncs and undoes a text font color', () => {
+    const { a, b, sync } = twoBoards()
+    const text: Shape = {
+      id: 'text-1',
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 24,
+      text: 'Hello',
+      fontSize: 16,
+      fill: '#ffffff',
+    }
+    const sticky: Shape = {
+      id: 'sticky-1',
+      type: 'sticky',
+      x: 20,
+      y: 30,
+      width: 120,
+      height: 100,
+      text: 'Note',
+      fontSize: 16,
+      fill: '#fde68a',
+    }
+    addShape(a, text)
+    addShape(a, sticky)
+    sync()
+
+    updateShape(a, 'text-1', { fontColor: '#123456' })
+    updateShape(a, 'sticky-1', { fontColor: '#654321' })
+    sync()
+    expect(toBoardState(b).shapes['text-1']).toMatchObject({ fontColor: '#123456' })
+    expect(toBoardState(b).shapes['sticky-1']).toMatchObject({ fontColor: '#654321' })
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes['sticky-1']).toEqual(sticky)
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes['text-1']).toEqual(text)
+  })
+
   it('undoes a delete and restores the shape fields and layer position', () => {
     const { a } = twoBoards()
     const r2: Shape = { ...rect, id: 'r2', x: 20, fill: 'green' }

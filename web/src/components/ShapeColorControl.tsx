@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
 interface ShapeColorControlProps {
-  id: 'fill' | 'stroke'
-  label: 'Fill' | 'Stroke'
+  id: string
+  label: string
   value: string | null
   defaultColor: string
   noneLabel?: string
