@@ -54,7 +54,7 @@ function TextShapeView({
         width={shape.width}
         text={shape.text}
         fontSize={shape.fontSize}
-        fill={shape.fill}
+        fill={shape.fontColor ?? shape.fill}
         draggable={draggable}
         visible={!isEditing}
         onDblClick={() => draggable && onStartEdit(shape.id)}

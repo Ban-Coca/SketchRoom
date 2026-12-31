@@ -93,7 +93,7 @@ function StickyShapeView({
                     width={shape.width - PADDING * 2}
                     text={shape.text}
                     fontSize={shape.fontSize}
-                    fill="#1f2937"
+                    fill={shape.fontColor ?? '#1f2937'}
                     visible={!isEditing}
                     listening={false}
                 />

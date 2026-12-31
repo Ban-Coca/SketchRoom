@@ -24,6 +24,7 @@ export interface TextShape extends BoxShape {
     text: string,
     fontSize: number,
     fill: string
+    fontColor?: string
 }
 
 export interface EllipseShape extends BoxShape {
@@ -55,6 +56,7 @@ export interface StickyShape extends BoxShape {
     text: string
     fill: string | null
     fontSize: number
+    fontColor?: string
 }
 
 export interface ArrowShape extends BaseShape {

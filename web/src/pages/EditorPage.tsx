@@ -165,6 +165,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   const selectedShape = selectedId ? state.shapes[selectedId] : undefined
   const fillShape = selectedShape && isFillStyleShape(selectedShape) ? selectedShape : undefined
   const strokeShape = selectedShape && isStrokeStyleShape(selectedShape) ? selectedShape : undefined
+  const fontColorShape = selectedShape && isFontColorShape(selectedShape) ? selectedShape : undefined
 
   const handleFillChange = useCallback((fill: string | null) => {
     if (!canEdit || !selectedId) return
@@ -184,6 +185,10 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     if (!shape || !isStrokeStyleShape(shape) || (shape.strokeStyle ?? 'solid') === strokeStyle) return
     boardApi.updateShape(board, selectedId, { strokeStyle })
   }, [board, canEdit, selectedId, state])
+  const handleFontColorChange = useCallback((fontColor: string | null) => {
+    if (!canEdit || !selectedId || fontColor === null) return
+    boardApi.updateShape(board, selectedId, { fontColor })
+  }, [board, canEdit, selectedId])
 
   useEffect(() => {
     localStorage.setItem('sketchroom-sidebar-collapsed', String(sidebarCollapsed))
@@ -292,7 +297,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
           canRedo={canRedo}
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
-          {canEdit && (fillShape || strokeShape) && (
+          {canEdit && (fillShape || strokeShape || fontColorShape) && (
             <div className="shape-style-controls" aria-label="Shape styles">
               {fillShape && (
                 <ShapeColorControl
@@ -326,6 +331,16 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                 <StrokeStyleControl
                   value={strokeShape.strokeStyle ?? 'solid'}
                   onChange={handleStrokeStyleChange}
+                />
+              )}
+              {fontColorShape && (
+                <ShapeColorControl
+                  key={`${fontColorShape.id}-font-color`}
+                  id="font"
+                  label="Font"
+                  value={fontColorShape.fontColor ?? (fontColorShape.type === 'text' ? fontColorShape.fill : '#1f2937')}
+                  defaultColor={fontColorShape.fontColor ?? (fontColorShape.type === 'text' ? fontColorShape.fill : '#1f2937')}
+                  onChange={handleFontColorChange}
                 />
               )}
             </div>
@@ -364,4 +379,8 @@ function isStrokeStyleShape(shape: Shape): shape is Extract<Shape, { type: 'rect
     || shape.type === 'diamond'
     || shape.type === 'arrow'
     || shape.type === 'freedraw'
+}
+
+function isFontColorShape(shape: Shape): shape is Extract<Shape, { type: 'text' | 'sticky' }> {
+  return shape.type === 'text' || shape.type === 'sticky'
 }

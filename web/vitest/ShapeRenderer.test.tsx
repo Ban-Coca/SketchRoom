@@ -244,6 +244,7 @@ describe('ShapeRenderer', () => {
       text: 'Hello',
       fontSize: 16,
       fill: '#000000',
+      fontColor: '#123456',
     }
 
     const element = ShapeRenderer({
@@ -280,6 +281,7 @@ describe('ShapeRenderer', () => {
       text: 'Note',
       fontSize: 16,
       fill: '#fde68a',
+      fontColor: '#123456',
     }
 
     const element = ShapeRenderer({ ...props, shape })
