@@ -40,7 +40,7 @@ function ShapeRenderer ({
                     width={shape.width}
                     x={shape.x}
                     y={shape.y}
-                    fill={shape.fill}
+                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     stroke={isSelected ? '#3b82f6' : undefined}
                     strokeWidth={isSelected ? 2 : undefined}
                     draggable={draggable}
@@ -86,7 +86,7 @@ function ShapeRenderer ({
                     y={shape.y + shape.height / 2}
                     radiusX={shape.width / 2}
                     radiusY={shape.height / 2}
-                    fill={shape.fill}
+                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     stroke={isSelected ? '#3b82f6' : undefined}
                     strokeWidth={isSelected ? 2 : undefined}
                     draggable={draggable}
@@ -126,7 +126,7 @@ function ShapeRenderer ({
                     y={shape.y}
                     points={getPolygonPoints(shape.type, shape.width, shape.height)}
                     closed
-                    fill={shape.fill}
+                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
                     stroke={isSelected ? '#3b82f6' : undefined}
                     strokeWidth={isSelected ? 2 : undefined}
                     draggable={draggable}
