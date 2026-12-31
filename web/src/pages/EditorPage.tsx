@@ -27,7 +27,7 @@ import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/button'
 import { getBoard } from '@/api/boards'
 import ShapeColorControl from '../components/ShapeColorControl'
-import StrokeWidthControl from '../components/StrokeWidthControl'
+import ShapeRangeControl from '../components/ShapeRangeControl'
 import StrokeStyleControl from '../components/StrokeStyleControl'
 import type { Shape } from '../state/type'
 
@@ -189,6 +189,10 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     if (!canEdit || !selectedId || fontColor === null) return
     boardApi.updateShape(board, selectedId, { fontColor })
   }, [board, canEdit, selectedId])
+  const handleFontSizeChange = useCallback((fontSize: number) => {
+    if (!canEdit || !selectedId) return
+    boardApi.updateShape(board, selectedId, { fontSize })
+  }, [board, canEdit, selectedId])
 
   useEffect(() => {
     localStorage.setItem('sketchroom-sidebar-collapsed', String(sidebarCollapsed))
@@ -321,9 +325,14 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                 />
               )}
               {strokeShape && (
-                <StrokeWidthControl
+                <ShapeRangeControl
                   key={`${strokeShape.id}-width-${strokeShape.strokeWidth ?? (strokeShape.type === 'arrow' || strokeShape.type === 'freedraw' ? 3 : 2)}`}
+                  id="stroke-width"
+                  label="Stroke width"
                   value={strokeShape.strokeWidth ?? (strokeShape.type === 'arrow' || strokeShape.type === 'freedraw' ? 3 : 2)}
+                  min={1}
+                  max={20}
+                  unit="px"
                   onCommit={handleStrokeWidthChange}
                 />
               )}
@@ -341,6 +350,18 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   value={fontColorShape.fontColor ?? (fontColorShape.type === 'text' ? fontColorShape.fill : '#1f2937')}
                   defaultColor={fontColorShape.fontColor ?? (fontColorShape.type === 'text' ? fontColorShape.fill : '#1f2937')}
                   onChange={handleFontColorChange}
+                />
+              )}
+              {fontColorShape && (
+                <ShapeRangeControl
+                  key={`${fontColorShape.id}-font-size-${fontColorShape.fontSize}`}
+                  id="font-size"
+                  label="Font size"
+                  value={fontColorShape.fontSize}
+                  min={8}
+                  max={96}
+                  unit="px"
+                  onCommit={handleFontSizeChange}
                 />
               )}
             </div>

@@ -379,7 +379,7 @@
   background: #342b46;
 }
 
-.stroke-width-control {
+.shape-range-control {
   display: flex;
   min-width: 140px;
   flex-direction: column;
@@ -388,25 +388,25 @@
   border-left: 1px solid #414452;
 }
 
-.stroke-width-heading {
+.shape-range-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
 }
 
-.stroke-width-label,
-.stroke-width-value {
+.shape-range-label,
+.shape-range-value {
   color: #c4c7d1;
   font-size: 11px;
 }
 
-.stroke-width-value {
+.shape-range-value {
   color: #9da2b2;
   font-variant-numeric: tabular-nums;
 }
 
-.stroke-width-input {
+.shape-range-input {
   width: 100%;
   height: 14px;
   margin: 0;
@@ -414,7 +414,7 @@
   cursor: pointer;
 }
 
-.stroke-width-input:focus-visible {
+.shape-range-input:focus-visible {
   outline: 2px solid #b69aff;
   outline-offset: 3px;
 }
