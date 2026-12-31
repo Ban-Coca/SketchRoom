@@ -12,16 +12,26 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const isSignup = mode === 'signup'
+  const returnToFromState = (location.state as { from?: string } | null)?.from
+  const returnTo = new URLSearchParams(location.search).get('returnTo') ?? returnToFromState
 
   if (state.status === 'signed-in') {
-    const from = (location.state as { from?: string } | null)?.from
-    return <Navigate to={from ?? '/'} replace />
+    const destination = returnTo?.startsWith('/')
+      && !returnTo.startsWith('//')
+      && !returnTo.includes('\\')
+      ? returnTo
+      : '/'
+    return <Navigate to={destination} replace />
   }
+
+  const linkSearch = new URLSearchParams(location.search)
+  if (returnToFromState) linkSearch.set('returnTo', returnToFromState)
+  const linkQuery = linkSearch.toString()
 
   return (
     <main className="flex min-h-full items-center justify-center overflow-y-auto bg-[#171922] px-4 py-10 text-[#e7e9f0]">
       <form
-        className="mx-auto flex w-full max-w-[420px] flex-col gap-6 rounded-2xl border border-[#343743] bg-[#1d202a] p-6 shadow-[0_16px_48px_rgb(0_0_0_/_0.3)] sm:p-8"
+        className="mx-auto flex w-full max-w-105 flex-col gap-6 rounded-2xl border border-[#343743] bg-[#1d202a] p-6 shadow-[0_16px_48px_rgb(0_0_0/0.3)] sm:p-8"
         onSubmit={async (e) => {
           e.preventDefault()
           const data = new FormData(e.currentTarget)
@@ -108,8 +118,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           {isSignup ? 'Sign up' : 'Log in'}
         </Button>
         <Link
-          to={isSignup ? '/login' : '/signup'}
+          to={`${isSignup ? '/login' : '/signup'}${linkQuery ? `?${linkQuery}` : ''}`}
           className="text-center text-sm text-[#c7b4ff] underline-offset-4 hover:text-[#eee7ff] hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b69aff]"
+          state={location.state}
         >
           {isSignup ? 'I already have an account' : 'Create an account'}
         </Link>
