@@ -5,7 +5,7 @@ import TextShapeView from '../src/components/TextShapeView'
 import StickyShapeView from '../src/components/StickyShapeView'
 
 const textMock = vi.hoisted(() => vi.fn<(props: { fill?: string }) => null>(() => null))
-const groupMock = vi.hoisted(() => vi.fn((props: { children?: import('react').ReactNode }) => props.children))
+const groupMock = vi.hoisted(() => vi.fn((props: { children?: import('react').ReactNode; opacity?: number }) => props.children))
 const rectMock = vi.hoisted(() => vi.fn(() => null))
 
 vi.mock('react-konva', () => ({
@@ -37,7 +37,7 @@ describe('shape font colors', () => {
         italic: true,
         textAlign: 'center',
       },
-      stylePreview: { fontColor: '#abcdef', fontSize: 24 },
+      stylePreview: { fontColor: '#abcdef', fontSize: 24, opacity: 35 },
       isEditing: false,
       draggable: false,
       onStartEdit: vi.fn(),
@@ -53,6 +53,7 @@ describe('shape font colors', () => {
       fontSize: 24,
       fontStyle: 'bold italic',
       align: 'center',
+      opacity: 0.35,
     })
     expect(rectMock).not.toHaveBeenCalled()
   })
@@ -74,7 +75,7 @@ describe('shape font colors', () => {
         bold: true,
         textAlign: 'right',
       },
-      stylePreview: { fontColor: '#abcdef', fontSize: 24 },
+      stylePreview: { fontColor: '#abcdef', fontSize: 24, opacity: 60 },
       isEditing: false,
       draggable: false,
       onStartEdit: vi.fn(),
@@ -92,5 +93,6 @@ describe('shape font colors', () => {
       fontStyle: 'bold',
       align: 'right',
     })
+    expect(groupMock.mock.calls[0][0].opacity).toBe(0.6)
   })
 })

@@ -2,6 +2,7 @@ export interface BaseShape {
     id: string,
     x: number,
     y: number,
+    opacity?: number
 }
 
 export interface BoxShape extends BaseShape {
@@ -24,6 +25,7 @@ export interface ShapeStylePreview {
     strokeWidth?: number
     fontColor?: string
     fontSize?: number
+    opacity?: number
 }
 
 export interface RectShape extends BoxShape {
