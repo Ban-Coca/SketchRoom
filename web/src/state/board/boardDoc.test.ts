@@ -435,6 +435,45 @@ describe('boardDoc', () => {
     expect(toBoardState(b).shapes['text-1']).toEqual(text)
   })
 
+  it('syncs and independently undoes bold, italic, and alignment changes', () => {
+    const { a, b, sync } = twoBoards()
+    const text: Shape = {
+      id: 'text-1',
+      type: 'text',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 24,
+      text: 'Hello',
+      fontSize: 20,
+      fill: '#ffffff',
+    }
+    addShape(a, text)
+    sync()
+
+    updateShape(a, 'text-1', { bold: true })
+    updateShape(a, 'text-1', { italic: true })
+    updateShape(a, 'text-1', { textAlign: 'center' })
+    sync()
+    expect(toBoardState(b).shapes['text-1']).toMatchObject({
+      bold: true,
+      italic: true,
+      textAlign: 'center',
+    })
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes['text-1'].textAlign).toBeUndefined()
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes['text-1'].italic).toBeUndefined()
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes['text-1']).toEqual(text)
+  })
+
   it('undoes a delete and restores the shape fields and layer position', () => {
     const { a } = twoBoards()
     const r2: Shape = { ...rect, id: 'r2', x: 20, fill: 'green' }

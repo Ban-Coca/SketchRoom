@@ -10,6 +10,13 @@ export interface BoxShape extends BaseShape {
 }
 
 export type StrokeStyle = 'solid' | 'dashed'
+export type TextAlignment = 'left' | 'center' | 'right'
+
+export interface TextStyle {
+    bold?: boolean
+    italic?: boolean
+    textAlign?: TextAlignment
+}
 
 export interface RectShape extends BoxShape {
     type: 'rect';
@@ -19,7 +26,7 @@ export interface RectShape extends BoxShape {
     strokeStyle?: StrokeStyle
 }
 
-export interface TextShape extends BoxShape {
+export interface TextShape extends BoxShape, TextStyle {
     type: 'text';
     text: string,
     fontSize: number,
@@ -51,7 +58,7 @@ export interface DiamondShape extends BoxShape {
     strokeStyle?: StrokeStyle
 }
 
-export interface StickyShape extends BoxShape {
+export interface StickyShape extends BoxShape, TextStyle {
     type: 'sticky'
     text: string
     fill: string | null
