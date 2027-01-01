@@ -4,7 +4,7 @@ import Konva from "konva"
 import ShapeRenderer from "./ShapeRenderer";
 import { getPolygonPoints } from "../state/shapeGeometry";
 import { addShape, deleteShape, updateShape } from "../state/board";
-import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
+import type { ArrowShape, BoardState, DiamondShape, EllipseShape, FreedrawShape, RectShape, ShapeStylePreview, TextShape, Tool, TriangleShape, ViewState, StickyShape } from "../state/type";
 import type { KonvaEventObject } from "konva/lib/Node";
 import type { Shape as ShapeType } from "../state/type";
 import { getToolForShortcut } from "../state/toolShortcuts";
@@ -32,6 +32,7 @@ interface CanvasProps {
     redo: () => void
     board: BoardDoc
     awareness: Awareness
+    stylePreview: { shapeId: string; styles: ShapeStylePreview } | null
 }
 
 interface Draft {
@@ -53,7 +54,8 @@ export default function Canvas({
     undo,
     redo,
     board,
-    awareness
+    awareness,
+    stylePreview,
 }: CanvasProps){
     const stageRef = useRef<Konva.Stage | null>(null)
     const surfaceRef = useRef<HTMLDivElement | null>(null)
@@ -608,6 +610,7 @@ export default function Canvas({
                     <ShapeRenderer
                         key={id}
                         shape={state.shapes[id]}
+                        stylePreview={stylePreview?.shapeId === id ? stylePreview.styles : undefined}
                         draggable={canEdit && tool === 'select'}
                         isEditing={canEdit && editingId === id}
                         onMove={handleShapeMove}

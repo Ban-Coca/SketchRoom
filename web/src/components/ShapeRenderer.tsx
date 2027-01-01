@@ -1,5 +1,5 @@
 import { Ellipse, Rect, Arrow, Line } from "react-konva";
-import type { Shape } from "../state/type"
+import type { Shape, ShapeStylePreview } from "../state/type"
 import TextShapeView from "./TextShapeView";
 import StickyShapeView from "./StickyShapeView";
 import { getPolygonPoints } from "../state/shapeGeometry";
@@ -16,6 +16,7 @@ interface ShapeRendererProps {
     isSelected: boolean
     onResize: (id: string, changes: Partial<Shape>) => void
     onResizeStart: () => void
+    stylePreview?: ShapeStylePreview
 }
 
 function ShapeRenderer ({
@@ -30,6 +31,7 @@ function ShapeRenderer ({
     isSelected,
     onResize,
     onResizeStart,
+    stylePreview,
 }: ShapeRendererProps ) {
     switch (shape.type) {
         case 'rect': 
@@ -40,9 +42,9 @@ function ShapeRenderer ({
                     width={shape.width}
                     x={shape.x}
                     y={shape.y}
-                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
-                    stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
-                    strokeWidth={shape.strokeWidth ?? (isSelected ? 2 : undefined)}
+                    fill={stylePreview?.fill !== undefined ? stylePreview.fill ?? 'rgba(0, 0, 0, 0)' : shape.fill ?? 'rgba(0, 0, 0, 0)'}
+                    stroke={stylePreview?.stroke ?? shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
+                    strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth ?? (isSelected ? 2 : undefined)}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
@@ -68,6 +70,7 @@ function ShapeRenderer ({
             return (
                 <TextShapeView
                     shape={shape}
+                    stylePreview={stylePreview}
                     isEditing={isEditing}
                     draggable={draggable}
                     onStartEdit={onStartEdit}
@@ -86,9 +89,9 @@ function ShapeRenderer ({
                     y={shape.y + shape.height / 2}
                     radiusX={shape.width / 2}
                     radiusY={shape.height / 2}
-                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
-                    stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
-                    strokeWidth={shape.strokeWidth ?? (isSelected ? 2 : undefined)}
+                    fill={stylePreview?.fill !== undefined ? stylePreview.fill ?? 'rgba(0, 0, 0, 0)' : shape.fill ?? 'rgba(0, 0, 0, 0)'}
+                    stroke={stylePreview?.stroke ?? shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
+                    strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth ?? (isSelected ? 2 : undefined)}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(
@@ -127,9 +130,9 @@ function ShapeRenderer ({
                     y={shape.y}
                     points={getPolygonPoints(shape.type, shape.width, shape.height)}
                     closed
-                    fill={shape.fill ?? 'rgba(0, 0, 0, 0)'}
-                    stroke={shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
-                    strokeWidth={shape.strokeWidth ?? (isSelected ? 2 : undefined)}
+                    fill={stylePreview?.fill !== undefined ? stylePreview.fill ?? 'rgba(0, 0, 0, 0)' : shape.fill ?? 'rgba(0, 0, 0, 0)'}
+                    stroke={stylePreview?.stroke ?? shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
+                    strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth ?? (isSelected ? 2 : undefined)}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
@@ -158,9 +161,9 @@ function ShapeRenderer ({
                     x={shape.x}
                     y={shape.y}
                     points={shape.points}
-                    fill={shape.stroke}
-                    stroke={shape.stroke}
-                    strokeWidth={shape.strokeWidth}
+                    fill={stylePreview?.stroke ?? shape.stroke}
+                    stroke={stylePreview?.stroke ?? shape.stroke}
+                    strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     hitStrokeWidth={20}
                     draggable={draggable}
@@ -189,9 +192,9 @@ function ShapeRenderer ({
                     x={shape.x}
                     y={shape.y}
                     points={shape.points}
-                    fill={shape.stroke}
-                    stroke={shape.stroke}
-                    strokeWidth={shape.strokeWidth}
+                    fill={stylePreview?.stroke ?? shape.stroke}
+                    stroke={stylePreview?.stroke ?? shape.stroke}
+                    strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
                     hitStrokeWidth={20}
                     lineCap="round"
@@ -220,6 +223,7 @@ function ShapeRenderer ({
             return (
                 <StickyShapeView
                     shape={shape}
+                    stylePreview={stylePreview}
                     isEditing={isEditing}
                     isSelected={isSelected}
                     draggable={draggable}

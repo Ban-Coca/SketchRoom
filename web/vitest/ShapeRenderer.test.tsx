@@ -118,6 +118,7 @@ describe('ShapeRenderer', () => {
     const element = ShapeRenderer({
       ...createProps(),
       isSelected: true,
+      stylePreview: { fill: '#abcdef', stroke: '#654321', strokeWidth: 6 },
       shape: {
         id: 'rect-stroke',
         type: 'rect',
@@ -130,8 +131,9 @@ describe('ShapeRenderer', () => {
       },
     })
 
-    expect(element?.props.stroke).toBe('#123456')
-    expect(element?.props.strokeWidth).toBe(2)
+    expect(element?.props.fill).toBe('#abcdef')
+    expect(element?.props.stroke).toBe('#654321')
+    expect(element?.props.strokeWidth).toBe(6)
   })
 
   it('renders a shape with its chosen stroke width', () => {
@@ -250,6 +252,7 @@ describe('ShapeRenderer', () => {
     const element = ShapeRenderer({
       ...props,
       shape,
+      stylePreview: { fontColor: '#abcdef', fontSize: 28 },
       isEditing: true,
       isSelected: true,
     })
@@ -257,6 +260,7 @@ describe('ShapeRenderer', () => {
     expect(element?.type).toBe(textShapeViewMock)
     expect(element?.props).toMatchObject({
       shape,
+      stylePreview: { fontColor: '#abcdef', fontSize: 28 },
       isEditing: true,
       draggable: true,
       onStartEdit: props.onStartEdit,

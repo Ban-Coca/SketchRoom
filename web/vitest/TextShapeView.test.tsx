@@ -37,6 +37,7 @@ describe('shape font colors', () => {
         italic: true,
         textAlign: 'center',
       },
+      stylePreview: { fontColor: '#abcdef', fontSize: 24 },
       isEditing: false,
       draggable: false,
       onStartEdit: vi.fn(),
@@ -48,8 +49,8 @@ describe('shape font colors', () => {
     }))
 
     expect(textMock.mock.calls[0][0]).toMatchObject({
-      fill: '#123456',
-      fontSize: 16,
+      fill: '#abcdef',
+      fontSize: 24,
       fontStyle: 'bold italic',
       align: 'center',
     })
@@ -73,6 +74,7 @@ describe('shape font colors', () => {
         bold: true,
         textAlign: 'right',
       },
+      stylePreview: { fontColor: '#abcdef', fontSize: 24 },
       isEditing: false,
       draggable: false,
       onStartEdit: vi.fn(),
@@ -85,8 +87,8 @@ describe('shape font colors', () => {
     }))
 
     expect(textMock.mock.calls[0][0]).toMatchObject({
-      fill: '#654321',
-      fontSize: 16,
+      fill: '#abcdef',
+      fontSize: 24,
       fontStyle: 'bold',
       align: 'right',
     })

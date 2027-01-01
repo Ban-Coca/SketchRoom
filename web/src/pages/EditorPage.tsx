@@ -12,7 +12,7 @@ import {
   useUndoState,
 } from '../state/board'
 import type { BoardDoc, BoardLink } from '../state/board'
-import type { Role, StrokeStyle, TextAlignment, Tool } from '../state/type'
+import type { Role, ShapeStylePreview, StrokeStyle, TextAlignment, Tool } from '../state/type'
 import {
   usePublishIdentity,
   usePresence,
@@ -157,6 +157,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   )
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [stylePreview, setStylePreview] = useState<{ shapeId: string; styles: ShapeStylePreview } | null>(null)
   const state = useBoard(board)
   const { canUndo, canRedo } = useUndoState(board)
   const connection = useConnectionState(provider)
@@ -168,16 +169,50 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   const strokeShape = selectedShape && isStrokeStyleShape(selectedShape) ? selectedShape : undefined
   const fontColorShape = selectedShape && isFontColorShape(selectedShape) ? selectedShape : undefined
 
+  const updateStylePreview = useCallback((styles: ShapeStylePreview | null) => {
+    if (!selectedId) return
+    if (styles === null) {
+      setStylePreview(null)
+      return
+    }
+
+    setStylePreview((current) => ({
+      shapeId: selectedId,
+      styles: {
+        ...(current?.shapeId === selectedId ? current.styles : {}),
+        ...styles,
+      },
+    }))
+  }, [selectedId])
+  const handleFillPreview = useCallback((fill: string | null) => {
+    updateStylePreview(fill === null ? null : { fill })
+  }, [updateStylePreview])
+  const handleStrokePreview = useCallback((stroke: string | null) => {
+    updateStylePreview(stroke === null ? null : { stroke })
+  }, [updateStylePreview])
+  const handleFontColorPreview = useCallback((fontColor: string | null) => {
+    updateStylePreview(fontColor === null ? null : { fontColor })
+  }, [updateStylePreview])
+  const handleStrokeWidthPreview = useCallback((strokeWidth: number | null) => {
+    updateStylePreview(strokeWidth === null ? null : { strokeWidth })
+  }, [updateStylePreview])
+  const handleFontSizePreview = useCallback((fontSize: number | null) => {
+    updateStylePreview(fontSize === null ? null : { fontSize })
+  }, [updateStylePreview])
+
   const handleFillChange = useCallback((fill: string | null) => {
     if (!canEdit || !selectedId) return
+    setStylePreview(null)
     boardApi.updateShape(board, selectedId, { fill })
   }, [board, canEdit, selectedId])
   const handleStrokeChange = useCallback((stroke: string | null) => {
     if (!canEdit || !selectedId || stroke === null) return
+    setStylePreview(null)
     boardApi.updateShape(board, selectedId, { stroke })
   }, [board, canEdit, selectedId])
   const handleStrokeWidthChange = useCallback((strokeWidth: number) => {
     if (!canEdit || !selectedId) return
+    setStylePreview(null)
     boardApi.updateShape(board, selectedId, { strokeWidth })
   }, [board, canEdit, selectedId])
   const handleStrokeStyleChange = useCallback((strokeStyle: StrokeStyle) => {
@@ -188,10 +223,12 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   }, [board, canEdit, selectedId, state])
   const handleFontColorChange = useCallback((fontColor: string | null) => {
     if (!canEdit || !selectedId || fontColor === null) return
+    setStylePreview(null)
     boardApi.updateShape(board, selectedId, { fontColor })
   }, [board, canEdit, selectedId])
   const handleFontSizeChange = useCallback((fontSize: number) => {
     if (!canEdit || !selectedId) return
+    setStylePreview(null)
     boardApi.updateShape(board, selectedId, { fontSize })
   }, [board, canEdit, selectedId])
   const handleTextStyleChange = useCallback((changes: { bold?: boolean; italic?: boolean; textAlign?: TextAlignment }) => {
@@ -211,6 +248,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
 
   function handleToolChange(nextTool: Tool) {
     if (!canEdit && nextTool !== 'select') return
+    setStylePreview(null)
     setTool(nextTool)
     if (nextTool !== 'select') setSelectedId(null)
   }
@@ -317,6 +355,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   defaultColor="#60a5fa"
                   noneLabel="No fill"
                   onChange={handleFillChange}
+                  onPreview={handleFillPreview}
                 />
               )}
               {strokeShape && (
@@ -327,6 +366,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   value={strokeShape.stroke ?? null}
                   defaultColor="#3b82f6"
                   onChange={handleStrokeChange}
+                  onPreview={handleStrokePreview}
                 />
               )}
               {strokeShape && (
@@ -339,6 +379,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   max={20}
                   unit="px"
                   onCommit={handleStrokeWidthChange}
+                  onPreview={handleStrokeWidthPreview}
                 />
               )}
               {strokeShape && (
@@ -355,6 +396,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   value={fontColorShape.fontColor ?? (fontColorShape.type === 'text' ? fontColorShape.fill : '#1f2937')}
                   defaultColor={fontColorShape.fontColor ?? (fontColorShape.type === 'text' ? fontColorShape.fill : '#1f2937')}
                   onChange={handleFontColorChange}
+                  onPreview={handleFontColorPreview}
                 />
               )}
               {fontColorShape && (
@@ -367,6 +409,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   max={96}
                   unit="px"
                   onCommit={handleFontSizeChange}
+                  onPreview={handleFontSizePreview}
                 />
               )}
               {fontColorShape && (
@@ -390,6 +433,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
             undo={handleUndo}
             redo={handleRedo}
             awareness={awareness}
+            stylePreview={stylePreview}
           />
           <div className="canvas-hint">Scroll to zoom <span aria-hidden="true">·</span> Drag to pan</div>
         </section>

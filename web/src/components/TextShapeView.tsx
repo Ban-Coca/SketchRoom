@@ -3,11 +3,12 @@ import { Text } from 'react-konva'
 import type Konva from 'konva'
 import type { TextShape } from '../state/type'
 import TextEditor from './TextEditor'
-import type { Shape }  from '../state/type'
+import type { Shape, ShapeStylePreview }  from '../state/type'
 import { getFontStyle } from '../state/textStyle'
 
 interface TextShapeViewProps {
     shape: TextShape
+    stylePreview?: ShapeStylePreview
     isEditing: boolean
     draggable: boolean
     onStartEdit: (id: string) => void
@@ -20,6 +21,7 @@ interface TextShapeViewProps {
 
 function TextShapeView({
   shape,
+  stylePreview,
   isEditing,
   draggable,
   onStartEdit,
@@ -30,6 +32,10 @@ function TextShapeView({
   onResize
 }: TextShapeViewProps) {
   const [node, setNode] = useState<Konva.Text | null>(null)
+  const fontSize = stylePreview?.fontSize ?? shape.fontSize
+  const fontColor = stylePreview?.fontColor ?? shape.fontColor ?? shape.fill
+  const fontStyle = getFontStyle(shape.bold, shape.italic)
+  const textAlign = shape.textAlign ?? 'left'
 
   return (
     <>
@@ -41,10 +47,10 @@ function TextShapeView({
         y={shape.y}
         width={shape.width}
         text={shape.text}
-        fontSize={shape.fontSize}
-        fontStyle={getFontStyle(shape.bold, shape.italic)}
-        align={shape.textAlign ?? 'left'}
-        fill={shape.fontColor ?? shape.fill}
+        fontSize={fontSize}
+        fontStyle={fontStyle}
+        align={textAlign}
+        fill={fontColor}
         draggable={draggable}
         visible={!isEditing}
         onDblClick={() => draggable && onStartEdit(shape.id)}
@@ -67,6 +73,10 @@ function TextShapeView({
       {isEditing && node && (
         <TextEditor
           textNode={node}
+          fontSize={fontSize}
+          fontColor={fontColor}
+          fontStyle={fontStyle}
+          textAlign={textAlign}
           onChange={(value) => onTextChange(shape.id, value)}
           onClose={onStopEdit}
         />

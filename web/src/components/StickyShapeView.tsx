@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Rect, Text, Group } from 'react-konva'
 import type Konva from 'konva'
-import type { StickyShape } from '../state/type'
+import type { ShapeStylePreview, StickyShape } from '../state/type'
 import type { Shape } from '../state/type'
 import TextEditor from './TextEditor'
 import { getFontStyle } from '../state/textStyle'
 
 interface StickyShapeViewProps {
     shape: StickyShape
+    stylePreview?: ShapeStylePreview
     isEditing: boolean
     isSelected: boolean
     draggable: boolean
@@ -24,6 +25,7 @@ const PADDING = 12
 
 function StickyShapeView({
   shape,
+  stylePreview,
   isEditing,
   isSelected,
   draggable,
@@ -36,6 +38,10 @@ function StickyShapeView({
   onResize,
 }: StickyShapeViewProps) {
   const [node, setNode] = useState<Konva.Text | null>(null)
+  const fontSize = stylePreview?.fontSize ?? shape.fontSize
+  const fontColor = stylePreview?.fontColor ?? shape.fontColor ?? '#1f2937'
+  const fontStyle = getFontStyle(shape.bold, shape.italic)
+  const textAlign = shape.textAlign ?? 'left'
 
   return (
         <>
@@ -93,10 +99,10 @@ function StickyShapeView({
                     y={PADDING}
                     width={shape.width - PADDING * 2}
                     text={shape.text}
-                    fontSize={shape.fontSize}
-                    fontStyle={getFontStyle(shape.bold, shape.italic)}
-                    align={shape.textAlign ?? 'left'}
-                    fill={shape.fontColor ?? '#1f2937'}
+                    fontSize={fontSize}
+                    fontStyle={fontStyle}
+                    align={textAlign}
+                    fill={fontColor}
                     visible={!isEditing}
                     listening={false}
                 />
@@ -105,6 +111,10 @@ function StickyShapeView({
             {isEditing && node && (
                 <TextEditor
                     textNode={node}
+                    fontSize={fontSize}
+                    fontColor={fontColor}
+                    fontStyle={fontStyle}
+                    textAlign={textAlign}
                     onChange={(value) => onTextChange(shape.id, value)}
                     onClose={onStopEdit}
                 />
