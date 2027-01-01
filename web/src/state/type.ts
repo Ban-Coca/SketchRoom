@@ -18,6 +18,14 @@ export interface TextStyle {
     textAlign?: TextAlignment
 }
 
+export interface ShapeStylePreview {
+    fill?: string | null
+    stroke?: string
+    strokeWidth?: number
+    fontColor?: string
+    fontSize?: number
+}
+
 export interface RectShape extends BoxShape {
     type: 'rect';
     fill: string | null

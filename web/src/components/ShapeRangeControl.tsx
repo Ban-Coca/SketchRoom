@@ -9,9 +9,10 @@ interface ShapeRangeControlProps {
   max: number
   unit: string
   onCommit: (value: number) => void
+  onPreview: (value: number | null) => void
 }
 
-function ShapeRangeControl({ id, label, value, min, max, unit, onCommit }: ShapeRangeControlProps) {
+function ShapeRangeControl({ id, label, value, min, max, unit, onCommit, onPreview }: ShapeRangeControlProps) {
   const [draftValue, setDraftValue] = useState(value)
   const draftValueRef = useRef(value)
   const lastCommittedValueRef = useRef(value)
@@ -20,11 +21,15 @@ function ShapeRangeControl({ id, label, value, min, max, unit, onCommit }: Shape
     const nextValue = Number(event.currentTarget.value)
     draftValueRef.current = nextValue
     setDraftValue(nextValue)
+    onPreview(nextValue)
   }
 
   function commitDraft() {
     const nextValue = draftValueRef.current
-    if (nextValue === lastCommittedValueRef.current) return
+    if (nextValue === lastCommittedValueRef.current) {
+      onPreview(null)
+      return
+    }
 
     lastCommittedValueRef.current = nextValue
     onCommit(nextValue)

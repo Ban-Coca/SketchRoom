@@ -463,11 +463,11 @@ describe('boardDoc', () => {
 
     a.undoManager.undo()
     sync()
-    expect(toBoardState(b).shapes['text-1'].textAlign).toBeUndefined()
+    expect(toBoardState(b).shapes['text-1']).not.toHaveProperty('textAlign')
 
     a.undoManager.undo()
     sync()
-    expect(toBoardState(b).shapes['text-1'].italic).toBeUndefined()
+    expect(toBoardState(b).shapes['text-1']).not.toHaveProperty('italic')
 
     a.undoManager.undo()
     sync()

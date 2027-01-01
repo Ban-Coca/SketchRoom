@@ -1,14 +1,19 @@
 import { useEffect, useRef } from "react";
 import { Html } from "react-konva-utils";
 import type Konva from "konva";
+import type { TextAlignment } from "../state/type";
 
 interface TextEditorProps {
   textNode: Konva.Text;
+  fontSize: number;
+  fontColor: string;
+  fontStyle: string;
+  textAlign: TextAlignment;
   onClose: () => void;
   onChange: (text: string) => void;
 }
 
-function TextArea({ textNode, onClose, onChange }: TextEditorProps) {
+function TextArea({ textNode, fontSize, fontColor, fontStyle, textAlign, onClose, onChange }: TextEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -22,22 +27,28 @@ function TextArea({ textNode, onClose, onChange }: TextEditorProps) {
     textarea.style.left = `${position.x}px`;
     textarea.style.top = `${position.y}px`;
     textarea.style.width = `${textNode.width() * scale.x}px`;
-    textarea.style.fontSize = `${textNode.fontSize() * scale.y}px`;
-    textarea.style.lineHeight = `${textNode.lineHeight()}`;
-    textarea.style.fontFamily = textNode.fontFamily();
-    textarea.style.textAlign = textNode.align();
-    textarea.style.fontStyle = textNode.fontStyle();
-    textarea.style.fontWeight = textNode.fontStyle().includes("bold")
-      ? "bold"
-      : "normal";
-    const fill = textNode.fill();
-    textarea.style.color = typeof fill === "string" ? fill : "#000000";
     textarea.style.transform = `rotate(${textNode.getAbsoluteRotation()}deg)`;
-    textarea.style.height = `${textarea.scrollHeight + 3}px`;
 
     textarea.focus();
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
   }, [textNode]);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const scale = textNode.getAbsoluteScale();
+    textarea.style.width = `${textNode.width() * scale.x}px`;
+    textarea.style.fontSize = `${fontSize * scale.y}px`;
+    textarea.style.lineHeight = `${textNode.lineHeight()}`;
+    textarea.style.fontFamily = textNode.fontFamily();
+    textarea.style.textAlign = textAlign;
+    textarea.style.fontStyle = fontStyle.includes("italic") ? "italic" : "normal";
+    textarea.style.fontWeight = fontStyle.includes("bold") ? "bold" : "normal";
+    textarea.style.color = fontColor;
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight + 3}px`;
+  }, [fontColor, fontSize, fontStyle, textAlign, textNode]);
 
   useEffect(() => {
     const textarea = textareaRef.current;

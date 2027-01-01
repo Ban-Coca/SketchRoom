@@ -7,6 +7,7 @@ interface ShapeColorControlProps {
   defaultColor: string
   noneLabel?: string
   onChange: (value: string | null) => void
+  onPreview: (value: string | null) => void
 }
 
 function ShapeColorControl({
@@ -16,6 +17,7 @@ function ShapeColorControl({
   defaultColor,
   noneLabel,
   onChange,
+  onPreview,
 }: ShapeColorControlProps) {
   const colorInputRef = useRef<HTMLInputElement | null>(null)
   const pendingColorRef = useRef<string | null>(null)
@@ -30,14 +32,17 @@ function ShapeColorControl({
     const recordColor = () => {
       pendingColorRef.current = colorInput.value
       lastCommittedColorRef.current = null
+      onPreview(colorInput.value)
     }
     const commitColor = () => {
       const color = pendingColorRef.current ?? colorInput.value
       pendingColorRef.current = null
-      if (color === valueRef.current || color === lastCommittedColorRef.current) return
+      if (color !== valueRef.current && color !== lastCommittedColorRef.current) {
+        lastCommittedColorRef.current = color
+        onChange(color)
+      }
 
-      lastCommittedColorRef.current = color
-      onChange(color)
+      onPreview(null)
     }
 
     colorInput.addEventListener('input', recordColor)
@@ -48,7 +53,7 @@ function ShapeColorControl({
       colorInput.removeEventListener('change', commitColor)
       colorInput.removeEventListener('blur', commitColor)
     }
-  }, [onChange, value])
+  }, [onChange, onPreview, value])
 
   useEffect(() => {
     const colorInput = colorInputRef.current
