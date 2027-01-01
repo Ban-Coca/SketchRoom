@@ -4,6 +4,7 @@ import type Konva from 'konva'
 import type { TextShape } from '../state/type'
 import TextEditor from './TextEditor'
 import type { Shape }  from '../state/type'
+import { getFontStyle } from '../state/textStyle'
 
 interface TextShapeViewProps {
     shape: TextShape
@@ -41,6 +42,8 @@ function TextShapeView({
         width={shape.width}
         text={shape.text}
         fontSize={shape.fontSize}
+        fontStyle={getFontStyle(shape.bold, shape.italic)}
+        align={shape.textAlign ?? 'left'}
         fill={shape.fontColor ?? shape.fill}
         draggable={draggable}
         visible={!isEditing}

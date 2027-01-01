@@ -12,7 +12,7 @@ import {
   useUndoState,
 } from '../state/board'
 import type { BoardDoc, BoardLink } from '../state/board'
-import type { Role, StrokeStyle, Tool } from '../state/type'
+import type { Role, StrokeStyle, TextAlignment, Tool } from '../state/type'
 import {
   usePublishIdentity,
   usePresence,
@@ -29,6 +29,7 @@ import { getBoard } from '@/api/boards'
 import ShapeColorControl from '../components/ShapeColorControl'
 import ShapeRangeControl from '../components/ShapeRangeControl'
 import StrokeStyleControl from '../components/StrokeStyleControl'
+import TextStyleControl from '../components/TextStyleControl'
 import type { Shape } from '../state/type'
 
 type SidebarNavItem = {
@@ -192,6 +193,10 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   const handleFontSizeChange = useCallback((fontSize: number) => {
     if (!canEdit || !selectedId) return
     boardApi.updateShape(board, selectedId, { fontSize })
+  }, [board, canEdit, selectedId])
+  const handleTextStyleChange = useCallback((changes: { bold?: boolean; italic?: boolean; textAlign?: TextAlignment }) => {
+    if (!canEdit || !selectedId) return
+    boardApi.updateShape(board, selectedId, changes)
   }, [board, canEdit, selectedId])
 
   useEffect(() => {
@@ -362,6 +367,14 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   max={96}
                   unit="px"
                   onCommit={handleFontSizeChange}
+                />
+              )}
+              {fontColorShape && (
+                <TextStyleControl
+                  bold={fontColorShape.bold ?? false}
+                  italic={fontColorShape.italic ?? false}
+                  textAlign={fontColorShape.textAlign ?? 'left'}
+                  onChange={handleTextStyleChange}
                 />
               )}
             </div>

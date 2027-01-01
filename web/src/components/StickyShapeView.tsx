@@ -4,6 +4,7 @@ import type Konva from 'konva'
 import type { StickyShape } from '../state/type'
 import type { Shape } from '../state/type'
 import TextEditor from './TextEditor'
+import { getFontStyle } from '../state/textStyle'
 
 interface StickyShapeViewProps {
     shape: StickyShape
@@ -93,6 +94,8 @@ function StickyShapeView({
                     width={shape.width - PADDING * 2}
                     text={shape.text}
                     fontSize={shape.fontSize}
+                    fontStyle={getFontStyle(shape.bold, shape.italic)}
+                    align={shape.textAlign ?? 'left'}
                     fill={shape.fontColor ?? '#1f2937'}
                     visible={!isEditing}
                     listening={false}

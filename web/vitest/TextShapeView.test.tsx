@@ -33,6 +33,9 @@ describe('shape font colors', () => {
         fontSize: 16,
         fill: '#ffffff',
         fontColor: '#123456',
+        bold: true,
+        italic: true,
+        textAlign: 'center',
       },
       isEditing: false,
       draggable: false,
@@ -47,6 +50,8 @@ describe('shape font colors', () => {
     expect(textMock.mock.calls[0][0]).toMatchObject({
       fill: '#123456',
       fontSize: 16,
+      fontStyle: 'bold italic',
+      align: 'center',
     })
     expect(rectMock).not.toHaveBeenCalled()
   })
@@ -65,6 +70,8 @@ describe('shape font colors', () => {
         fontSize: 16,
         fill: '#fde68a',
         fontColor: '#654321',
+        bold: true,
+        textAlign: 'right',
       },
       isEditing: false,
       draggable: false,
@@ -80,6 +87,8 @@ describe('shape font colors', () => {
     expect(textMock.mock.calls[0][0]).toMatchObject({
       fill: '#654321',
       fontSize: 16,
+      fontStyle: 'bold',
+      align: 'right',
     })
   })
 })
