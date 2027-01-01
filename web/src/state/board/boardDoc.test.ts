@@ -174,6 +174,37 @@ describe('boardDoc', () => {
     expect(toBoardState(b).order).toEqual(toBoardState(a).order)
   })
 
+  it('undoes and redoes front and back ordering actions', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    addShape(a, { ...rect, id: 'r2' })
+    addShape(a, { ...rect, id: 'r3' })
+    sync()
+    const originalOrder = ['r1', 'r2', 'r3']
+
+    bringToFront(a, 'r1')
+    sync()
+    expect(toBoardState(a).order).toEqual(['r2', 'r3', 'r1'])
+    expect(toBoardState(b).order).toEqual(['r2', 'r3', 'r1'])
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(a).order).toEqual(originalOrder)
+    expect(toBoardState(b).order).toEqual(originalOrder)
+    a.undoManager.redo()
+    sync()
+    expect(toBoardState(a).order).toEqual(['r2', 'r3', 'r1'])
+    expect(toBoardState(b).order).toEqual(['r2', 'r3', 'r1'])
+
+    sendToBack(a, 'r1')
+    sync()
+    expect(toBoardState(a).order).toEqual(originalOrder)
+    expect(toBoardState(b).order).toEqual(originalOrder)
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(a).order).toEqual(['r2', 'r3', 'r1'])
+    expect(toBoardState(b).order).toEqual(['r2', 'r3', 'r1'])
+  })
+
   it('uses LOCAL as the origin for layer-order transactions', () => {
     const { a } = twoBoards()
     addShape(a, rect)
