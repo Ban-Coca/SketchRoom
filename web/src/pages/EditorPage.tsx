@@ -451,15 +451,15 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   onPreview={handleOpacityPreview}
                 />
               )}
-              {opacityShape && (
-                <LayerOrderControl
-                  canBringToFront={state.order.indexOf(opacityShape.id) < state.order.length - 1}
-                  canSendToBack={state.order.indexOf(opacityShape.id) > 0}
-                  onBringToFront={handleBringToFront}
-                  onSendToBack={handleSendToBack}
-                />
-              )}
             </div>
+          )}
+          {canEdit && opacityShape && (
+            <LayerOrderControl
+              canBringToFront={state.order.indexOf(opacityShape.id) < state.order.length - 1}
+              canSendToBack={state.order.indexOf(opacityShape.id) > 0}
+              onBringToFront={handleBringToFront}
+              onSendToBack={handleSendToBack}
+            />
           )}
           <Canvas
             board={board}
