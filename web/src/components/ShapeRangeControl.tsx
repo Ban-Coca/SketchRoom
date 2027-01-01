@@ -7,12 +7,13 @@ interface ShapeRangeControlProps {
   value: number
   min: number
   max: number
+  step?: number
   unit: string
   onCommit: (value: number) => void
   onPreview: (value: number | null) => void
 }
 
-function ShapeRangeControl({ id, label, value, min, max, unit, onCommit, onPreview }: ShapeRangeControlProps) {
+function ShapeRangeControl({ id, label, value, min, max, step = 1, unit, onCommit, onPreview }: ShapeRangeControlProps) {
   const [draftValue, setDraftValue] = useState(value)
   const draftValueRef = useRef(value)
   const lastCommittedValueRef = useRef(value)
@@ -47,7 +48,7 @@ function ShapeRangeControl({ id, label, value, min, max, unit, onCommit, onPrevi
         type="range"
         min={min}
         max={max}
-        step="1"
+        step={step}
         value={draftValue}
         aria-label={label}
         aria-valuetext={`${draftValue} ${unit}`}

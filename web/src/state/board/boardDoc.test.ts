@@ -474,6 +474,20 @@ describe('boardDoc', () => {
     expect(toBoardState(b).shapes['text-1']).toEqual(text)
   })
 
+  it('syncs and undoes opacity changes', () => {
+    const { a, b, sync } = twoBoards()
+    addShape(a, rect)
+    sync()
+
+    updateShape(a, 'r1', { opacity: 35 })
+    sync()
+    expect(toBoardState(b).shapes.r1).toMatchObject({ opacity: 35 })
+
+    a.undoManager.undo()
+    sync()
+    expect(toBoardState(b).shapes.r1).toEqual(rect)
+  })
+
   it('undoes a delete and restores the shape fields and layer position', () => {
     const { a } = twoBoards()
     const r2: Shape = { ...rect, id: 'r2', x: 20, fill: 'green' }

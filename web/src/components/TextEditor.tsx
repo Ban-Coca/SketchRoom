@@ -9,11 +9,12 @@ interface TextEditorProps {
   fontColor: string;
   fontStyle: string;
   textAlign: TextAlignment;
+  opacity: number;
   onClose: () => void;
   onChange: (text: string) => void;
 }
 
-function TextArea({ textNode, fontSize, fontColor, fontStyle, textAlign, onClose, onChange }: TextEditorProps) {
+function TextArea({ textNode, fontSize, fontColor, fontStyle, textAlign, opacity, onClose, onChange }: TextEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -46,9 +47,10 @@ function TextArea({ textNode, fontSize, fontColor, fontStyle, textAlign, onClose
     textarea.style.fontStyle = fontStyle.includes("italic") ? "italic" : "normal";
     textarea.style.fontWeight = fontStyle.includes("bold") ? "bold" : "normal";
     textarea.style.color = fontColor;
+    textarea.style.opacity = String(opacity);
     textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight + 3}px`;
-  }, [fontColor, fontSize, fontStyle, textAlign, textNode]);
+  }, [fontColor, fontSize, fontStyle, opacity, textAlign, textNode]);
 
   useEffect(() => {
     const textarea = textareaRef.current;

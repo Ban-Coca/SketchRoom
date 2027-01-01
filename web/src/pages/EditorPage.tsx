@@ -168,6 +168,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   const fillShape = selectedShape && isFillStyleShape(selectedShape) ? selectedShape : undefined
   const strokeShape = selectedShape && isStrokeStyleShape(selectedShape) ? selectedShape : undefined
   const fontColorShape = selectedShape && isFontColorShape(selectedShape) ? selectedShape : undefined
+  const opacityShape = selectedShape
 
   const updateStylePreview = useCallback((styles: ShapeStylePreview | null) => {
     if (!selectedId) return
@@ -198,6 +199,9 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
   }, [updateStylePreview])
   const handleFontSizePreview = useCallback((fontSize: number | null) => {
     updateStylePreview(fontSize === null ? null : { fontSize })
+  }, [updateStylePreview])
+  const handleOpacityPreview = useCallback((opacity: number | null) => {
+    updateStylePreview(opacity === null ? null : { opacity })
   }, [updateStylePreview])
 
   const handleFillChange = useCallback((fill: string | null) => {
@@ -230,6 +234,11 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     if (!canEdit || !selectedId) return
     setStylePreview(null)
     boardApi.updateShape(board, selectedId, { fontSize })
+  }, [board, canEdit, selectedId])
+  const handleOpacityChange = useCallback((opacity: number) => {
+    if (!canEdit || !selectedId) return
+    setStylePreview(null)
+    boardApi.updateShape(board, selectedId, { opacity })
   }, [board, canEdit, selectedId])
   const handleTextStyleChange = useCallback((changes: { bold?: boolean; italic?: boolean; textAlign?: TextAlignment }) => {
     if (!canEdit || !selectedId) return
@@ -344,7 +353,7 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
           canRedo={canRedo}
         />
         <section className="canvas-panel" aria-label="Drawing canvas">
-          {canEdit && (fillShape || strokeShape || fontColorShape) && (
+          {canEdit && (fillShape || strokeShape || fontColorShape || opacityShape) && (
             <div className="shape-style-controls" aria-label="Shape styles">
               {fillShape && (
                 <ShapeColorControl
@@ -418,6 +427,19 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   italic={fontColorShape.italic ?? false}
                   textAlign={fontColorShape.textAlign ?? 'left'}
                   onChange={handleTextStyleChange}
+                />
+              )}
+              {opacityShape && (
+                <ShapeRangeControl
+                  key={`${opacityShape.id}-opacity-${opacityShape.opacity ?? 100}`}
+                  id="opacity"
+                  label="Opacity"
+                  value={opacityShape.opacity ?? 100}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  onCommit={handleOpacityChange}
+                  onPreview={handleOpacityPreview}
                 />
               )}
             </div>

@@ -46,6 +46,7 @@ function ShapeRenderer ({
                     stroke={stylePreview?.stroke ?? shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
                     strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth ?? (isSelected ? 2 : undefined)}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
+                    opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                     onMouseDown={() => onSelect(shape.id)}
@@ -93,6 +94,7 @@ function ShapeRenderer ({
                     stroke={stylePreview?.stroke ?? shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
                     strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth ?? (isSelected ? 2 : undefined)}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
+                    opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(
                         shape.id,
@@ -134,6 +136,7 @@ function ShapeRenderer ({
                     stroke={stylePreview?.stroke ?? shape.stroke ?? (isSelected ? '#3b82f6' : undefined)}
                     strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth ?? (isSelected ? 2 : undefined)}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
+                    opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
                     onMouseDown={() => onSelect(shape.id)}
@@ -165,6 +168,7 @@ function ShapeRenderer ({
                     stroke={stylePreview?.stroke ?? shape.stroke}
                     strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
+                    opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                     hitStrokeWidth={20}
                     draggable={draggable}
                     onDragEnd={(e) => onMove(shape.id, e.target.x(), e.target.y())}
@@ -196,6 +200,7 @@ function ShapeRenderer ({
                     stroke={stylePreview?.stroke ?? shape.stroke}
                     strokeWidth={stylePreview?.strokeWidth ?? shape.strokeWidth}
                     dash={shape.strokeStyle === 'dashed' ? [8, 4] : undefined}
+                    opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                     hitStrokeWidth={20}
                     lineCap="round"
                     lineJoin="round"

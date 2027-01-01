@@ -61,6 +61,7 @@ function StickyShapeView({
                 id={shape.id}
                 x={shape.x}
                 y={shape.y}
+                opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                 draggable={draggable}
                 onMouseDown={() => onSelect(shape.id)}
                 onDblClick={() => onStartEdit(shape.id)}
@@ -115,6 +116,7 @@ function StickyShapeView({
                     fontColor={fontColor}
                     fontStyle={fontStyle}
                     textAlign={textAlign}
+                    opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
                     onChange={(value) => onTextChange(shape.id, value)}
                     onClose={onStopEdit}
                 />

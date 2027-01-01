@@ -51,6 +51,7 @@ function TextShapeView({
         fontStyle={fontStyle}
         align={textAlign}
         fill={fontColor}
+        opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
         draggable={draggable}
         visible={!isEditing}
         onDblClick={() => draggable && onStartEdit(shape.id)}
@@ -77,6 +78,7 @@ function TextShapeView({
           fontColor={fontColor}
           fontStyle={fontStyle}
           textAlign={textAlign}
+          opacity={(stylePreview?.opacity ?? shape.opacity ?? 100) / 100}
           onChange={(value) => onTextChange(shape.id, value)}
           onClose={onStopEdit}
         />

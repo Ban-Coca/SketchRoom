@@ -118,7 +118,7 @@ describe('ShapeRenderer', () => {
     const element = ShapeRenderer({
       ...createProps(),
       isSelected: true,
-      stylePreview: { fill: '#abcdef', stroke: '#654321', strokeWidth: 6 },
+      stylePreview: { fill: '#abcdef', stroke: '#654321', strokeWidth: 6, opacity: 45 },
       shape: {
         id: 'rect-stroke',
         type: 'rect',
@@ -134,6 +134,7 @@ describe('ShapeRenderer', () => {
     expect(element?.props.fill).toBe('#abcdef')
     expect(element?.props.stroke).toBe('#654321')
     expect(element?.props.strokeWidth).toBe(6)
+    expect(element?.props.opacity).toBe(0.45)
   })
 
   it('renders a shape with its chosen stroke width', () => {
@@ -153,6 +154,38 @@ describe('ShapeRenderer', () => {
     })
 
     expect(element?.props.strokeWidth).toBe(7)
+  })
+
+  it('renders opacity previews for arrows and free-draw', () => {
+    const arrow = ShapeRenderer({
+      ...createProps(),
+      shape: {
+        id: 'arrow-opacity',
+        type: 'arrow',
+        x: 0,
+        y: 0,
+        points: [0, 0, 50, 20],
+        stroke: '#123456',
+        strokeWidth: 3,
+      },
+      stylePreview: { opacity: 35 },
+    })
+    const freeDraw = ShapeRenderer({
+      ...createProps(),
+      shape: {
+        id: 'free-opacity',
+        type: 'freedraw',
+        x: 0,
+        y: 0,
+        points: [0, 0, 50, 20],
+        stroke: '#123456',
+        strokeWidth: 3,
+      },
+      stylePreview: { opacity: 70 },
+    })
+
+    expect(arrow?.props.opacity).toBe(0.35)
+    expect(freeDraw?.props.opacity).toBe(0.7)
   })
 
   it('renders a dashed closed shape', () => {
