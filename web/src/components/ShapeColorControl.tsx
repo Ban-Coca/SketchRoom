@@ -63,7 +63,7 @@ function ShapeColorControl({
   }, [defaultColor, value])
 
   return (
-    <div className="shape-color-control" aria-label={`Shape ${label.toLowerCase()}`}>
+    <div className="shape-color-control" role="group" aria-label={`Shape ${label.toLowerCase()}`}>
       <label className="shape-color-label" htmlFor={`shape-${id}-color`}>{label}</label>
       <input
         ref={colorInputRef}
@@ -78,6 +78,7 @@ function ShapeColorControl({
         <button
           type="button"
           className={`shape-color-none${value === null ? ' is-active' : ''}`}
+          title={noneLabel}
           aria-pressed={value === null}
           onClick={() => onChange(null)}
         >

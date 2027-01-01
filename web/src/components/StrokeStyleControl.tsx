@@ -15,8 +15,11 @@ function StrokeStyleControl({ value, onChange }: StrokeStyleControlProps) {
           type="button"
           className={`stroke-style-option${value === style ? ' is-active' : ''}`}
           aria-pressed={value === style}
+          aria-label={`${style === 'solid' ? 'Solid' : 'Dashed'} stroke`}
+          title={`${style === 'solid' ? 'Solid' : 'Dashed'} stroke`}
           onClick={() => onChange(style)}
         >
+          <span className={`stroke-style-sample stroke-style-sample--${style}`} aria-hidden="true" />
           {style === 'solid' ? 'Solid' : 'Dashed'}
         </button>
       ))}
