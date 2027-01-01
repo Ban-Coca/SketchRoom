@@ -508,6 +508,42 @@
   background: #414452;
 }
 
+.layer-order-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+  border-left: 1px solid #414452;
+}
+
+.layer-order-button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid #555968;
+  border-radius: 7px;
+  color: #c4c7d1;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.layer-order-button:hover:not(:disabled) {
+  border-color: #68519a;
+  color: #eee7ff;
+  background: #342b46;
+}
+
+.layer-order-button:focus-visible {
+  outline: 2px solid #b69aff;
+  outline-offset: 2px;
+}
+
+.layer-order-button:disabled {
+  color: #686c7b;
+  cursor: not-allowed;
+}
+
 .toolbar-group {
   display: flex;
   align-items: center;

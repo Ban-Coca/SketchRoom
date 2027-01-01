@@ -30,6 +30,7 @@ import ShapeColorControl from '../components/ShapeColorControl'
 import ShapeRangeControl from '../components/ShapeRangeControl'
 import StrokeStyleControl from '../components/StrokeStyleControl'
 import TextStyleControl from '../components/TextStyleControl'
+import LayerOrderControl from '../components/LayerOrderControl'
 import type { Shape } from '../state/type'
 
 type SidebarNavItem = {
@@ -244,6 +245,14 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
     if (!canEdit || !selectedId) return
     boardApi.updateShape(board, selectedId, changes)
   }, [board, canEdit, selectedId])
+  const handleBringToFront = useCallback(() => {
+    if (!canEdit || !selectedId) return
+    boardApi.bringToFront(board, selectedId)
+  }, [board, canEdit, selectedId])
+  const handleSendToBack = useCallback(() => {
+    if (!canEdit || !selectedId) return
+    boardApi.sendToBack(board, selectedId)
+  }, [board, canEdit, selectedId])
 
   useEffect(() => {
     localStorage.setItem('sketchroom-sidebar-collapsed', String(sidebarCollapsed))
@@ -440,6 +449,14 @@ function Editor({ board, provider, identity, boardId, title, canEdit }: EditorPr
                   unit="%"
                   onCommit={handleOpacityChange}
                   onPreview={handleOpacityPreview}
+                />
+              )}
+              {opacityShape && (
+                <LayerOrderControl
+                  canBringToFront={state.order.indexOf(opacityShape.id) < state.order.length - 1}
+                  canSendToBack={state.order.indexOf(opacityShape.id) > 0}
+                  onBringToFront={handleBringToFront}
+                  onSendToBack={handleSendToBack}
                 />
               )}
             </div>
